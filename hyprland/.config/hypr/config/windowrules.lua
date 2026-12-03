@@ -223,6 +223,12 @@ hl.window_rule({
   size = { 880, 500 },
 })
 
+hl.window_rule({
+  name = "zen-settings",
+  match = { class = "^zen$", initial_title = "^Settings$" },
+  float = true,
+})
+
 ---- Steam Big Picture
 hl.on("window.active", function(w)
   if w and w.class == "steam" and w.title == "Steam Big Picture Mode" then
