@@ -74,9 +74,9 @@ vim.api.nvim_create_autocmd("BufWritePre", {
   group = config_augroup,
   callback = function()
     if vim.g.autoformat then
-      vim.cmd([[normal! m`]])
-      vim.cmd([[keeppatterns %s/\s\+$//e]])
-      vim.cmd([[normal! ``]])
+      local view = vim.fn.winsaveview()
+      vim.cmd([[keepjumps keeppatterns %s/\s\+$//e]])
+      vim.fn.winrestview(view)
     end
   end,
 })
