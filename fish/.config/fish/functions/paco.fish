@@ -1,4 +1,4 @@
 function paco
-    log_step $(green pacman) orphaned
+    header $(green pacman) orphaned
     pacman -Qtdq || echo 'No orphaned packages'
 end

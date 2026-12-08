@@ -8,6 +8,6 @@
 # [1;34m - bold and blue fg
 # [39m - reset color (fg)
 # [22m - reset style
-function log_step
-    echo -e "\n$(blue "==>") $(bold $argv)\x1b[0m"
+function header
+    echo -e "$(blue "==>") $(bold $argv)\x1b[0m"
 end

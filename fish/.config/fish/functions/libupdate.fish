@@ -1,20 +1,20 @@
 function libupdate
     upgrade_libraries
 
-    log_step $(green rust) updates
+    header $(green rust) updates
     rust_update
 
-    log_step Refreshing $(green fish) completions
+    header Refreshing $(green fish) completions
     fish -c "fish_update_completions >/dev/null 2>&1" &
     generate_completions
 
-    log_step $(green mise) self-update
+    header $(green mise) self-update
     mise self-update --yes --quiet
 
-    log_step $(green mise) outdated
+    header $(green mise) outdated
     mise outdated
 
-    log_step $(green muxi) plugins update
+    header $(green muxi) plugins update
     muxi plugins update
 
     # log_step $(green npm) outdated
@@ -23,5 +23,5 @@ function libupdate
     # log_step $(green gem) outdated
     # gemo
 
-    log_step Done!
+    header Done!
 end

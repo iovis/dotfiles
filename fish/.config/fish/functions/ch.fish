@@ -1,11 +1,11 @@
 function ch
     if command -q brew
-        log_step $(green brew) outdated
+        header $(green brew) outdated
         brew outdated
     end
 
     if command -q checkupdates
-        log_step $(green pacman) outdated
+        header $(green pacman) outdated
         checkupdates || true
     end
 end
