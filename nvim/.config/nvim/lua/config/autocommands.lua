@@ -148,7 +148,7 @@ vim.api.nvim_create_autocmd({ "TextYankPost" }, {
   group = config_augroup,
   pattern = "*",
   callback = function()
-    vim.hl.on_yank({ timeout = 75 })
+    vim.hl.hl_op({ timeout = 75 })
   end,
 })
 
