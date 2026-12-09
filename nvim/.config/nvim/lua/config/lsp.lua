@@ -2,7 +2,15 @@
 
 vim.keymap.set("n", "<leader>lR", ":lsp restart<cr>")
 vim.keymap.set("n", "<leader>lh", "<cmd>help lspconfig-all<cr>")
-vim.keymap.set("n", "<leader>lo", "<cmd>LspLog<cr>")
+vim.keymap.set("n", "<leader>lo", function()
+  vim.cmd("tab log lsp")
+
+  vim.keymap.set("n", "q", "<cmd>close<cr>", {
+    desc = "Close LSP log",
+    nowait = true,
+    buf = 0,
+  })
+end, { desc = "Open LSP log in a tab" })
 
 vim.api.nvim_create_user_command("LspInfo", "checkhealth vim.lsp", {})
 vim.api.nvim_create_user_command("LspActiveClients", "R=vim.lsp.get_clients({ bufnr = 0 })", {})
@@ -11,14 +19,6 @@ vim.api.nvim_create_user_command(
   "R=vim.lsp.get_clients({ bufnr = 0 })[1].server_capabilities",
   {}
 )
-
-vim.api.nvim_create_user_command("LspLog", function()
-  vim.cmd("tabnew " .. vim.lsp.log.get_filename())
-  vim.keymap.set("n", "q", "<cmd>close<cr>", {
-    buf = 0,
-    nowait = true,
-  })
-end, {})
 
 vim.lsp.enable({
   "bashls",
