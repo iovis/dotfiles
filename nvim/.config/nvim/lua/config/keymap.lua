@@ -177,9 +177,10 @@ vim.keymap.set("n", "<leader>m", "<c-w>_<c-w>|")
 
 local function maximize_pane()
   local cmdheight = vim.o.cmdheight
+  local width = math.floor(vim.o.columns * 0.66)
+  local height = math.floor(vim.o.lines * 0.66)
 
-  vim.api.nvim_win_set_width(0, math.floor(vim.o.columns * 0.66))
-  vim.api.nvim_win_set_height(0, math.floor(vim.o.lines * 0.66))
+  vim.api.nvim_win_resize(0, width, height)
   vim.cmd("normal! 0")
 
   vim.o.cmdheight = cmdheight
