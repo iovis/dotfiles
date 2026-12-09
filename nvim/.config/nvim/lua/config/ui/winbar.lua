@@ -148,11 +148,6 @@ end
 ---@param is_active boolean
 ---@return string
 local function get_winbar(is_active)
-  local modified = ""
-  if vim.api.nvim_get_option_value("mod", {}) then
-    modified = " %#diffAdded#●"
-  end
-
   local winbar = winbar_per_filetype[vim.bo.filetype]
 
   if not winbar then
@@ -168,8 +163,6 @@ local function get_winbar(is_active)
     title = winbar.title --[[@as string]]
   end
 
-  -- active:   "%#DevIconLua# %#Winbar#%t %#diffAdded#●"
-  -- inactive: "%#WinbarNC# %t %#diffAdded#●"
   return table.concat({
     winbar.trim and "" or "    ",
     "%#" .. (is_active and winbar.hl or "WinbarNC") .. "#",
@@ -177,7 +170,7 @@ local function get_winbar(is_active)
     " ",
     (is_active and "%#Winbar#" or ""),
     title,
-    modified,
+    "%#diffAdded#%0{&modified ? ' ●' : ''}",
   })
 end
 
@@ -237,7 +230,6 @@ local augroup = vim.api.nvim_create_augroup("user_winbar", { clear = true })
 local events = {
   "VimEnter",
   "BufEnter",
-  "BufModifiedSet",
   "WinEnter",
   "WinLeave",
   "TermOpen",
