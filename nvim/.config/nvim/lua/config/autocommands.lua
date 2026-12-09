@@ -7,13 +7,6 @@ local function in_ignored_filetypes(ignored_filetypes)
   return vim.bo.filetype and vim.tbl_contains(ignored_filetypes, vim.bo.filetype)
 end
 
----- Reload the file when changed from elsewhere
-vim.api.nvim_create_autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
-  desc = "Refresh buffer if changes detected",
-  group = config_augroup,
-  command = "silent! checktime",
-})
-
 ---- Resize splits if window got resized
 -- vim.api.nvim_create_autocmd("VimResized", {
 --   desc = "Resize splits on window resize",
