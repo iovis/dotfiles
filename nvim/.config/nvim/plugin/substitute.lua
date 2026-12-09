@@ -37,7 +37,7 @@ end
 
 ---Will take a motion `mode` and build a substitute command based on it
 ---@param mode vim_mode
-function SubstituteMotion(mode)
+local function substitute_motion(mode)
   ---- Normal modes
   if mode == "char" then
     if is_same_line(mode) then
@@ -68,7 +68,7 @@ end
 
 ----Keymaps
 vim.keymap.set("n", "s", function()
-  vim.opt.operatorfunc = "v:lua.SubstituteMotion"
+  vim.o.operatorfunc = substitute_motion
   return "g@"
 end, { expr = true, desc = "Substitute motion" })
 
@@ -79,5 +79,5 @@ end, { expr = true, desc = "Substitute in the whole document" })
 vim.keymap.set("x", ",", function()
   -- can't use vim.fn.visualmode() because it returns the "last" visual mode used,
   -- meaning it breaks on the first one
-  SubstituteMotion(vim.fn.mode())
+  substitute_motion(vim.fn.mode())
 end, { desc = "Substitute motion" })

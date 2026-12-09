@@ -4,9 +4,10 @@ return {
   branch = "main",
   build = ":TSUpdate",
   config = function()
+    local treesitter = require("nvim-treesitter")
     vim.treesitter.language.register("ruby", "rb")
 
-    require("nvim-treesitter").install({
+    treesitter.install({
       "bash",
       "c",
       "cmake",
@@ -64,8 +65,8 @@ return {
           return
         end
 
-        vim.bo.indentexpr = "v:lua.require('nvim-treesitter').indentexpr()"
-        vim.wo.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+        vim.bo.indentexpr = treesitter.indentexpr
+        vim.wo.foldexpr = vim.treesitter.foldexpr
         vim.wo.foldmethod = "expr"
       end,
     })

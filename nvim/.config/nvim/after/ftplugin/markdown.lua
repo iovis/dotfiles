@@ -51,7 +51,7 @@ vim.keymap.set("n", "gd", Snacks.image.hover, {
 
 ---An incredibly over-engineered task toggler to learn a bit of Treesitter
 ---@param mode string
-function ToggleCheckbox(mode)
+local function toggle_checkbox(mode)
   local start_row = vim.fn.line("'[") - 1
   local end_row = start_row + 1
 
@@ -91,7 +91,7 @@ end
 vim.keymap.set("n", "yox", function()
   -- Setting 'operatorfunc' allows for dot-repeats
   -- See: https://gist.github.com/kylechui/a5c1258cd2d86755f97b10fc921315c3
-  vim.opt.operatorfunc = "v:lua.ToggleCheckbox"
+  vim.o.operatorfunc = toggle_checkbox
 
   -- Sending `g@` back would wait for a motion.
   -- Giving `l` keeps the cursor in place
@@ -99,5 +99,5 @@ vim.keymap.set("n", "yox", function()
 end, { buf = 0, expr = true, desc = "Toggle checkbox" })
 
 vim.keymap.set("x", "X", function()
-  ToggleCheckbox(vim.fn.mode())
+  toggle_checkbox(vim.fn.mode())
 end, { buf = 0, desc = "Toggle checkbox" })
