@@ -449,9 +449,11 @@ end, { desc = "Toggle autowidth/ignore whitespace in diff" })
 vim.keymap.set("n", "yoz", function()
   if vim.o.scrolloff == vim.g.scrolloff then
     vim.o.scrolloff = 999
+    vim.o.scrolloffpad = 1
     vim.cmd.normal("zz")
   else
     vim.o.scrolloff = vim.g.scrolloff
+    vim.o.scrolloffpad = 0
   end
 end, { desc = "Toggle scroll lock" })
 
