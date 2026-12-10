@@ -162,6 +162,7 @@ return {
 
     ---- mini.operators
     local operators = require("mini.operators")
+    local multicursor_namespace = vim.api.nvim_create_namespace("nvim.multicursor")
 
     operators.setup({
       evaluate = { prefix = "g=" },
@@ -173,11 +174,26 @@ return {
 
     vim.keymap.set("x", "D", "g.", { remap = true })
 
-    vim.keymap.set("n", "R", "'m`griw``", { remap = true })
     vim.keymap.set("x", "R", "gr", { remap = true })
+    vim.keymap.set("n", "R", function()
+      -- Don't use mark if multicursors
+      if #vim.api.nvim_buf_get_extmarks(0, multicursor_namespace, 0, -1, { limit = 1 }) > 0 then
+        return "griw"
+      end
 
-    vim.keymap.set("n", "S", "'m`geiw``", { remap = true })
+      return "'m`" .. "griw" .. "``"
+    end, { expr = true, remap = true })
+
     vim.keymap.set("x", "S", "ge", { remap = true })
+    vim.keymap.set("n", "S", "'m`geiw``", { remap = true })
+    vim.keymap.set("n", "S", function()
+      -- Don't use mark if multicursors
+      if #vim.api.nvim_buf_get_extmarks(0, multicursor_namespace, 0, -1, { limit = 1 }) > 0 then
+        return "geiw"
+      end
+
+      return "'m`" .. "geiw" .. "``"
+    end, { expr = true, remap = true })
 
     ---- mini.surround
     require("mini.surround").setup({
