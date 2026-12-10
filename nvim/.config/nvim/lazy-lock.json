@@ -15,7 +15,7 @@
   "lspsaga.nvim": { "branch": "main", "commit": "4ebacf8139dea3e63ab8b047f60f7dd1a9a92623" },
   "mason.nvim": { "branch": "main", "commit": "2a6940af80375532e5e9e7c1f2fc6319a1b7a69d" },
   "mini.nvim": { "branch": "main", "commit": "040748f045a874174257a79a5cb3ac3e4d74e3bf" },
-  "muxi.nvim": { "branch": "main", "commit": "798c5c83d501a9320b49e2b4167f83bd22c8c95b" },
+  "muxi.nvim": { "branch": "main", "commit": "ade5d410bdd3f00ff9cc79f14c3e390f90b4db14" },
   "nvim-autopairs": { "branch": "master", "commit": "3172f40c16563db871a58f20d205c710ad782311" },
   "nvim-bqf": { "branch": "main", "commit": "7e04e5abf4312b767afb876522ab85622beaa0f8" },
   "nvim-colorizer.lua": { "branch": "master", "commit": "72a05f62c52241bc7441c820eb53946f92b2e6a4" },
