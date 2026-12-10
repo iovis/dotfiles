@@ -13,7 +13,6 @@ vim.keymap.set("n", "<c-j>", "<c-w>j")
 vim.keymap.set("n", "<c-k>", "<c-w>k")
 vim.keymap.set("n", "<c-l>", "<c-w>l")
 vim.keymap.set("n", "<leader>0", "<c-w>=")
-vim.keymap.set("n", "<leader>;", "<cmd>noh<cr><cmd>echon<cr>")
 vim.keymap.set("n", "<leader>=", "<c-w>=")
 vim.keymap.set("n", "<leader>H", "<c-w>H")
 vim.keymap.set("n", "<leader>J", "<c-w>J")
@@ -40,6 +39,8 @@ vim.keymap.set("n", "<s-tab>", "<cmd>tabclose<cr>")
 vim.keymap.set("n", "<tab>", "<cmd>bp|bd #<cr>")
 vim.keymap.set("n", "J", "m`J``")
 vim.keymap.set("n", "M", "<c-w>o")
+vim.keymap.set("n", "Q", "@q")
+vim.keymap.set("x", "Q", ":norm @q<cr>", { silent = true })
 vim.keymap.set("n", "gcu", "gcgc", { remap = true })
 vim.keymap.set("n", "gm", ":ls<cr>:b ")
 vim.keymap.set("n", "s", ":%s/")
@@ -59,6 +60,14 @@ vim.keymap.set({ "o", "x" }, "ao", "aW")
 vim.keymap.set({ "o", "x" }, "io", "iW")
 vim.keymap.set({ "o", "x" }, "ag", "aW")
 vim.keymap.set({ "o", "x" }, "ig", "iW")
+
+local multicursor_namespace = vim.api.nvim_create_namespace("nvim.multicursor")
+vim.keymap.set("n", "<leader>;", function()
+  vim.api.nvim_buf_clear_namespace(0, multicursor_namespace, 0, -1)
+  vim.cmd.nohlsearch()
+  vim.cmd.diffupdate()
+  vim.cmd.echon()
+end, { desc = "Clear multicursors, search highlights, and output; refresh diff" })
 
 vim.keymap.set("i", "<tab>", function()
   if vim.fn.pumvisible() == 1 then
@@ -207,6 +216,22 @@ vim.api.nvim_create_autocmd({ "TextYankPost" }, {
     vim.hl.hl_op({ timeout = 75 })
   end,
 })
+
+-- Multicursor
+vim.keymap.set("n", "<Esc>", function()
+  if #vim.api.nvim_buf_get_extmarks(0, multicursor_namespace, 0, -1, { limit = 1 }) > 0 then
+    vim.api.nvim_buf_clear_namespace(0, multicursor_namespace, 0, -1)
+  else
+    vim.cmd.normal({ args = { vim.keycode("<Esc>") }, bang = true })
+  end
+end, { desc = "Clear multicursors" })
+
+vim.keymap.set({ "n", "x" }, "{", "Q", { desc = "Toggle multicursor" })
+vim.keymap.set({ "n", "x", "o" }, "g(", "gQ", { desc = "Restore multicursors" })
+vim.keymap.set({ "n", "x" }, ")", "zq", { desc = "Place multicursors with a motion" })
+vim.keymap.set({ "n", "x" }, "|", "q=", { desc = "Toggle multicursor follow mode" })
+vim.keymap.set({ "n", "x", "o" }, "<C-,>", "[C", { desc = "Jump to previous multicursor" })
+vim.keymap.set({ "n", "x", "o" }, "<C-.>", "]C", { desc = "Jump to next multicursor" })
 
 -- Treesitter
 vim.keymap.set("n", "yot", function()

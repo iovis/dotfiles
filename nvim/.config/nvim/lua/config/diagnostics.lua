@@ -42,8 +42,8 @@ vim.api.nvim_create_autocmd("DiagnosticChanged", {
   end,
 })
 
-vim.keymap.set("n", "|", vim.diagnostic.setloclist, {
-  desc = "Open diagnostics list",
+vim.keymap.set("n", "<leader>ll", vim.diagnostic.setloclist, {
+  desc = "Open diagnostics location list",
 })
 
 ---- Toggle diagnostics

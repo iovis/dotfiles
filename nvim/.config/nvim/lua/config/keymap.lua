@@ -157,6 +157,23 @@ vim.keymap.set("n", "<s-down>", "]c", { remap = true })
 
 vim.keymap.set("n", "<c-p>", "<c-i>")
 
+-- Multicursor
+local multicursor_namespace = vim.api.nvim_create_namespace("nvim.multicursor")
+vim.keymap.set("n", "<Esc>", function()
+  if #vim.api.nvim_buf_get_extmarks(0, multicursor_namespace, 0, -1, { limit = 1 }) > 0 then
+    vim.api.nvim_buf_clear_namespace(0, multicursor_namespace, 0, -1)
+  else
+    vim.cmd.normal({ args = { vim.keycode("<Esc>") }, bang = true })
+  end
+end, { desc = "Clear multicursors" })
+
+vim.keymap.set({ "n", "x" }, "{", "Q", { desc = "Toggle multicursor" })
+vim.keymap.set({ "n", "x", "o" }, "g(", "gQ", { desc = "Restore multicursors" })
+vim.keymap.set({ "n", "x" }, ")", "zq", { desc = "Place multicursors with a motion" })
+vim.keymap.set({ "n", "x" }, "|", "q=", { desc = "Toggle multicursor follow mode" })
+vim.keymap.set({ "n", "x", "o" }, "<C-,>", "[C", { desc = "Jump to previous multicursor" })
+vim.keymap.set({ "n", "x", "o" }, "<C-.>", "]C", { desc = "Jump to next multicursor" })
+
 -- Panes
 vim.keymap.set("n", "<leader>v", "<c-w>v")
 vim.keymap.set("n", "<leader>V", "<cmd>botright vsplit<cr>")
@@ -291,9 +308,11 @@ vim.keymap.set("x", "R", '"0p')
 
 -- Search
 vim.keymap.set("n", "<leader>;", function()
+  vim.api.nvim_buf_clear_namespace(0, multicursor_namespace, 0, -1)
   vim.cmd.nohlsearch()
+  vim.cmd.diffupdate()
   vim.cmd.echon()
-end, { desc = "Clear search highlights and command line output" })
+end, { desc = "Clear multicursors, search highlights, and output; refresh diff" })
 
 vim.keymap.set("n", "*", [[:let @/= '\<' . expand('<cword>') . '\>' <bar> set hls <cr>]], { silent = true })
 vim.keymap.set("x", "*", [[y:let @/= '\V' . escape(@@, '/\') <bar> set hls <bar> normal! /<cr>]], { silent = true })
