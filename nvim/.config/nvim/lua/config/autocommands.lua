@@ -124,6 +124,19 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
+vim.api.nvim_create_autocmd("CmdwinEnter", {
+  desc = "Close the command-line window with q",
+  group = config_augroup,
+  pattern = { ":", "\\/" },
+  callback = function(event)
+    vim.keymap.set("n", "q", "<cmd>close<cr>", {
+      buf = event.buf,
+      nowait = true,
+      desc = "Close command-line window",
+    })
+  end,
+})
+
 ---- Map [q] to close if reading from STDIN
 vim.api.nvim_create_autocmd("StdinReadPost", {
   callback = function()
