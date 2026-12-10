@@ -6,7 +6,7 @@ pcall(function()
 end)
 
 vim.keymap.set("i", "kj", "<esc>")
-vim.keymap.set("n", ",", "<cmd>Ex<cr>")
+vim.keymap.set("n", ",", "<Plug>(nvim-dir-up)")
 vim.keymap.set("n", "<bs>", "<c-^>")
 vim.keymap.set("n", "<c-h>", "<c-w>h")
 vim.keymap.set("n", "<c-j>", "<c-w>j")
@@ -24,7 +24,7 @@ vim.keymap.set("n", "<leader>b", "<cmd>bd!<cr>")
 vim.keymap.set("n", "<leader>c", "<c-w>c")
 vim.keymap.set("n", "<leader>e", ":e! ")
 vim.keymap.set("n", "<leader>h", "<c-w>s")
-vim.keymap.set("n", "<leader>k", "<cmd>20Lex<cr>")
+vim.keymap.set("n", "<leader>k", "<cmd>topleft 25vsplit .<cr>")
 vim.keymap.set("n", "<leader>n", "<cmd>enew<cr>")
 vim.keymap.set("n", "<leader>t", "<cmd>tabnew<cr>")
 vim.keymap.set("n", "<leader>v", "<c-w>v")
@@ -83,8 +83,6 @@ vim.keymap.set("n", "+", function()
 end, { desc = "QuickFix Toggle" })
 
 -- Options
-vim.g.netrw_banner = 0
-
 vim.o.autowriteall = true
 vim.o.autocomplete = true
 vim.o.background = "dark"
@@ -117,7 +115,7 @@ vim.opt.fillchars = {
 }
 vim.o.foldcolumn = "0"
 vim.o.foldenable = true
-vim.o.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+vim.o.foldexpr = vim.treesitter.foldexpr
 vim.o.foldlevel = 99
 vim.o.foldmethod = "expr"
 vim.o.inccommand = "split"
@@ -172,14 +170,15 @@ vim.diagnostic.config({
 })
 
 -- Fuzzy find files
-vim.opt.findfunc = "v:lua.FuzzyFindFiles"
 vim.keymap.set("n", "f<space>", ":find ")
 vim.keymap.set("n", "<leader>o", ":find ")
 
-function FuzzyFindFiles(text, _)
+local function fuzzy_find_files(text, _)
   local files = vim.fn.glob("`fd -H -E '.git' -E '.keep' --type file`", true, true)
   return vim.fn.matchfuzzy(files, text)
 end
+
+vim.o.findfunc = fuzzy_find_files
 
 -- Grep
 vim.keymap.set("n", "g<space>", ":Grep ")
@@ -205,7 +204,7 @@ vim.api.nvim_create_autocmd({ "TextYankPost" }, {
   group = vim.api.nvim_create_augroup("my.highlight_yank", { clear = true }),
   pattern = "*",
   callback = function()
-    vim.hl.on_yank({ timeout = 75 })
+    vim.hl.hl_op({ timeout = 75 })
   end,
 })
 
@@ -238,6 +237,10 @@ vim.lsp.config("lua_ls", {
     },
   },
 })
+
+local function show_diagnostic_after_jump(_, bufnr)
+  vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
+end
 
 vim.api.nvim_create_autocmd("LspAttach", {
   callback = function(event)
@@ -273,14 +276,14 @@ vim.api.nvim_create_autocmd("LspAttach", {
     vim.keymap.set("n", "<left>", function()
       vim.diagnostic.jump({
         count = -1,
-        float = true,
+        on_jump = show_diagnostic_after_jump,
       })
     end, { buf = bufnr, desc = "vim.diagnostic.jump prev" })
 
     vim.keymap.set("n", "<right>", function()
       vim.diagnostic.jump({
         count = 1,
-        float = true,
+        on_jump = show_diagnostic_after_jump,
       })
     end, { buf = bufnr, desc = "vim.diagnostic.jump next" })
 
