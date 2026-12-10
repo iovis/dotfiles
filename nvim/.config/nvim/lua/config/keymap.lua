@@ -135,7 +135,11 @@ vim.keymap.set("n", "gy", "`[v`]", { desc = "Select last inserted text (clobbere
 vim.keymap.set({ "n", "x" }, ";", ":")
 vim.keymap.set("n", "<leader>x", "<cmd>qa<cr>")
 vim.keymap.set("n", "<leader>X", "<cmd>qa!<cr>")
-vim.keymap.set("n", "<leader>w", "<cmd>w! ++p<cr>")
+vim.keymap.set("n", "<leader>w", function()
+  if not vim.v.cascading then
+    vim.cmd("w! ++p")
+  end
+end, { desc = "Save buffer" })
 
 -- Macros
 vim.keymap.set("n", "Q", "@q")
