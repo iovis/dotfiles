@@ -312,7 +312,8 @@ vim.keymap.set("x", "R", '"0p')
 
 -- Search
 vim.keymap.set("n", "<leader>;", function()
-  vim.api.nvim_buf_clear_namespace(0, multicursor_namespace, 0, -1)
+  -- TODO: hlsearch hides multicursors, so may need to hide till fixed
+  -- vim.api.nvim_buf_clear_namespace(0, multicursor_namespace, 0, -1)
   vim.cmd.nohlsearch()
   vim.cmd.diffupdate()
   vim.cmd.echon()
