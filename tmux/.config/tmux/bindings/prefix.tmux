@@ -153,12 +153,12 @@ bind -N "Vertical pane" C-v {
   split-window -h -c "#{pane_current_path}"
 }
 
-bind -N "Resize panes equally" = {
-  select-layout tiled
+bind -r -N "Resize panes equally" = {
+  select-layout -E
 }
 
-bind -N "Resize panes equally" C-= {
-  select-layout tiled
+bind -r -N "Resize panes equally" C-= {
+  select-layout -E
 }
 
 # Move panes
