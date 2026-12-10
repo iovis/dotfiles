@@ -37,7 +37,7 @@ bind -N "Command prompt" c-\; command-prompt
 bind -N "Command prompt" \; command-prompt
 
 bind -N "List keys" ? {
-  new-pane -E -x 75% -y 75% -T "tmux keybindings"
+  new-pane -A -E -x 75% -y 75% -T "tmux keybindings"
   set -p pane-border-status top
   set -p pane-border-format ' #{pane_title} '
   move-pane -P centre

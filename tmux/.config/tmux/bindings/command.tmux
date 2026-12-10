@@ -19,7 +19,7 @@ bind -N "Open htop" -T command h {
 }
 
 bind -N "Open oil" -T command i {
-  new-pane -x 60% -y 60% -c "#{pane_current_path}" nvim +"Oil --preview"
+  new-pane -A -x 60% -y 60% -c "#{pane_current_path}" nvim +"Oil --preview"
   move-pane -P centre
 }
 
@@ -57,7 +57,7 @@ bind -N "Tmux customization mode" -T command z {
 
 bind -N "Run just picker" -T command j {
   if "cd #{q:pane_current_path} && $just_available" {
-    new-pane -x 50% -y 60% -c "#{pane_current_path}" just_picker
+    new-pane -A -x 50% -y 60% -c "#{pane_current_path}" just_picker
     move-pane -P centre
   } {
     display-message "No usable justfile!"
