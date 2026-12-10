@@ -1,7 +1,7 @@
 return {
   "nvim-mini/mini.nvim",
   -- enabled = false,
-  version = "*",
+  -- version = "*",
   event = "VeryLazy",
   config = function()
     ---- mini.ai (text objects)
