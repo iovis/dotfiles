@@ -1,24 +1,74 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-aerospace workspace K
-aerospace layout accordion horizontal
-aerospace flatten-workspace-tree
+workspace=K
+music_bundle_id=com.apple.Music
 
-open -a Slack
-aerospace move-node-to-workspace K
+find_app_window() {
+  aerospace list-windows --monitor all --app-bundle-id "$1" --json \
+    --format '%{window-id}%{workspace}%{window-layout}%{window-title}' |
+    jq -r --arg workspace "$workspace" --arg app "$1" --arg music "$music_bundle_id" '
+      map(select(.["window-layout"] | test("^(floating|[hv]_(tiles|accordion))$")))
+      | sort_by([
+          ($app != $music or (.["window-title"] | test("^Mini ?Player$") | not)),
+          (.workspace != $workspace)
+        ])
+      | .[0]["window-id"] // empty
+    '
+}
 
-open -a "Microsoft Outlook"
-aerospace move-node-to-workspace K
+move_app_window() {
+  local bundle_id=$1 window_id deadline
+  window_id=$(find_app_window "$bundle_id") || return
+  if [[ -z "$window_id" ]]; then
+    open -b "$bundle_id" >&2 || return
+    deadline=$((SECONDS + 10))
+    while [[ -z "$window_id" && $SECONDS -lt $deadline ]]; do
+      sleep 0.2
+      window_id=$(find_app_window "$bundle_id") || return
+    done
+  fi
 
-open -a Music
-aerospace move-node-to-workspace K
+  if [[ -z "$window_id" ]]; then
+    printf 'AeroSpace did not detect a managed window for %s\n' "$bundle_id" >&2
+    return 1
+  fi
 
-open -a Slack
-aerospace move right
+  aerospace move-node-to-workspace --window-id "$window_id" "$workspace" >&2 || return
+  printf '%s\n' "$window_id"
+}
 
-aerospace layout accordion horizontal
+place_music_miniplayer() {
+  local target native_id monitor
+  target=$(aerospace list-windows --workspace "$workspace" --app-bundle-id "$music_bundle_id" --json \
+    --format '%{window-id}%{window-id-native}%{monitor-name}%{window-title}' |
+    jq -r --arg id "$1" '
+      .[] | select((.["window-id"] | tostring) == $id and (.["window-title"] | test("^Mini ?Player$")))
+      | [.["window-id-native"], .["monitor-name"]] | @tsv
+    ') || return
+  [[ -n "$target" ]] || return 0
+  IFS=$'\t' read -r native_id monitor <<< "$target"
+  aerospace layout --window-id "$1" floating || return
+  hs -q "$HOME/.hammerspoon/music_miniplayer.lua" "$native_id" "$monitor"
+}
 
-# open -a Music
-# hs -c "hs.eventtap.keyStroke(ctrl_shift, 'm', 0)"
+status=0
+slack_window=$(move_app_window com.tinyspeck.slackmacgap) || status=1
+move_app_window com.microsoft.Outlook >/dev/null || status=1
+music_window=$(move_app_window "$music_bundle_id") || status=1
 
-# aerospace workspace-back-and-forth
+aerospace flatten-workspace-tree --workspace "$workspace"
+aerospace layout --workspace "$workspace" --root h_accordion
+
+if [[ -n "$slack_window" ]]; then
+  aerospace move --window-id "$slack_window" --boundaries-action stop right
+  aerospace focus --window-id "$slack_window"
+else
+  aerospace workspace "$workspace"
+fi
+
+if [[ -n "$music_window" ]]; then
+  place_music_miniplayer "$music_window" || status=1
+fi
+
+exit "$status"
