@@ -407,16 +407,6 @@ return {
       Snacks.picker.lsp_config({ focus = "list" })
     end, { desc = "Snacks.picker.lsp_config" })
 
-    ----Rename
-    vim.api.nvim_create_autocmd("User", {
-      pattern = "OilActionsPost",
-      callback = function(event)
-        if event.data.actions.type == "move" then
-          Snacks.rename.on_rename_file(event.data.actions.src_url, event.data.actions.dest_url)
-        end
-      end,
-    })
-
     ----Zen
     vim.keymap.set("n", "<leader>z", Snacks.zen.zen, { desc = "Snacks.zen.zen" })
     vim.api.nvim_create_user_command("ZenMode", function()
