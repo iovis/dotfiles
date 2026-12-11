@@ -1,7 +1,9 @@
 config-version = 2
-start-at-login = true
-auto-reload-config = true
 accordion-padding = 350
+auto-reload-config = true
+experimental-native-tabs = true
+persistent-workspaces = ["1", "2", "3", "4", "K"]
+start-at-login = true
 # Mouse follows focus when focused monitor changes
 # Drop it from your config, if you don't like this behavior
 # See https://nikitabobko.github.io/AeroSpace/guide#on-focus-changed-callbacks
@@ -9,7 +11,6 @@ accordion-padding = 350
 # on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 on-focused-monitor-changed = []
 on-focus-changed = []
-persistent-workspaces = ["1", "2", "3", "4", "K"]
 
 # Floating layout apps
 # $ aerospace list-apps

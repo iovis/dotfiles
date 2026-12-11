@@ -15,10 +15,10 @@ font-size = 23
 
 background = #000000
 background-blur = true
-background-opacity = 0.6
+background-opacity = 0.85
 
 macos-option-as-alt = true
-macos-titlebar-style = hidden
+macos-titlebar-style = tabs
 macos-window-buttons = hidden
 
 theme = Catppuccin Frappe
