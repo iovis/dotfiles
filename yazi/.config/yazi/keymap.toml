@@ -5,6 +5,11 @@ on = "<a-m>"
 run = "shell --orphan -- mpv --autocreate-playlist=filter --shuffle --loop-playlist=inf %h & ya emit quit"
 desc = "Open hovered item in mpv"
 
+[[mgr.prepend_keymap]]
+on = "<a-l>"
+run = 'shell --orphan -- set -- %h; if [ -n "$1" ]; then localsend "$1" & ya emit quit; fi'
+desc = "Stage hovered item in LocalSend"
+
 [[tasks.prepend_keymap]]
 on = "q"
 run = "close"
