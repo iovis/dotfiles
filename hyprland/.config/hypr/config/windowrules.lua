@@ -127,6 +127,12 @@ hl.window_rule({
 })
 
 hl.window_rule({
+  name = "mpv",
+  match = { class = "^mpv$" },
+  no_vrr = true, -- avoid OLED brightness flicker during playback
+})
+
+hl.window_rule({
   name = "nautilus-preview",
   match = { class = "^org\\.gnome\\.NautilusPreviewer$" },
   center = true,
