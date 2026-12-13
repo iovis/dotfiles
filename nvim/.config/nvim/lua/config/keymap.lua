@@ -384,6 +384,11 @@ vim.keymap.set("n", "yor", ":set relativenumber!<cr>")
 vim.keymap.set("n", "yoS", ":setlocal spell! spelllang=en_us<cr>")
 vim.keymap.set("n", "yow", ":setlocal wrap!<cr>")
 
+vim.keymap.set("n", "yop", function()
+  vim.wo.winpinned = not vim.wo.winpinned
+  vim.notify(vim.wo.winpinned and "Window pinned" or "Window unpinned")
+end, { desc = "Toggle window pinning" })
+
 vim.keymap.set("n", "yoc", function()
   if vim.o.conceallevel == 2 then
     vim.o.conceallevel = 0
