@@ -20,7 +20,9 @@ Usage: screenrecord [TARGET] [SETTINGS]
        screenrecord --stop | --status
 
 With no target, show setup in the current terminal, or stop and save an active
-recording immediately. Recordings use 60 fps.
+recording immediately. Desktop recordings use 60 fps. Camera-only recordings
+use the camera's frame rate and save an MKV with the selected audio.
+Closing the silent mpv preview leaves the recording running.
 Settings apply to this invocation only.
 
 Targets:
@@ -29,7 +31,7 @@ EOF
     '--screen [MONITOR]' 'Record the focused screen or a named monitor' \
     '--window' 'Choose a window in the desktop share picker' \
     '--region' 'Select a region with slurp' \
-    '--camera [DEVICE]' 'Record only the camera'
+    '--camera [DEVICE]' 'Record the camera with a silent preview'
   printf '\nSettings:\n'
   printf '  %-24s %s\n' \
     '--mic / --no-mic' 'Microphone on/off (default: off)' \
@@ -115,17 +117,17 @@ read_state() {
         and (.recorder_pid == null or (.recorder_pid | type) == "number")
         and (.recorder_token == null or (.recorder_token | type) == "string"))
     | (tojson, .pid, .token, (.recorder_pid // 0),
-       (.recorder_token // ""), .state, .file)
+       (.recorder_token // ""), .state, .file, (.backend // "gsr"))
     | tostring + "\u0000"
   ' "$STATE_FILE" 2>/dev/null)
   reader_pid=$!
   # mapfile does not report a failed producer; reject incomplete reads too.
-  wait "$reader_pid" && ((${#fields[@]} == 7)) || return 1
+  wait "$reader_pid" && ((${#fields[@]} == 8)) || return 1
   # shellcheck disable=SC2034,SC2154 # Output is a caller-owned associative array through a nameref.
   target_state=(
     [json]="${fields[0]}" [pid]="${fields[1]}" [token]="${fields[2]}"
     [recorder_pid]="${fields[3]}" [recorder_token]="${fields[4]}"
-    [state]="${fields[5]}" [file]="${fields[6]}"
+    [state]="${fields[5]}" [file]="${fields[6]}" [backend]="${fields[7]}"
   )
 }
 
@@ -179,7 +181,7 @@ init_runtime() {
 }
 
 clear_recording_state() {
-  rm -f -- "$STATE_FILE" "$SOCKET" "$RUNTIME_DIR/ready" "$RUNTIME_DIR/region" "$RUNTIME_DIR/cancelled"
+  rm -f -- "$STATE_FILE" "$SOCKET" "$RUNTIME_DIR/ready" "$RUNTIME_DIR/region" "$RUNTIME_DIR/cancelled" "$RUNTIME_DIR/progress"
   refresh_indicator
 }
 
@@ -200,7 +202,17 @@ stop_recording() {
     pid=${snapshot[pid]} token=${snapshot[token]}
     recorder_pid=${snapshot[recorder_pid]} recorder_token=${snapshot[recorder_token]}
     filename=${snapshot[file]} phase=${snapshot[state]}
-    if [[ $phase == selecting ]] && same_process "$pid" "$token"; then
+    if [[ ${snapshot[backend]} == ffmpeg ]]; then
+      # Let the supervisor distinguish a requested stop from a camera failure.
+      # If it died, FFmpeg can still finalize the file on SIGTERM.
+      if same_process "$pid" "$token"; then
+        kill -TERM "$pid"
+      elif same_process "$recorder_pid" "$recorder_token"; then
+        set_phase saving
+        kill -TERM "$recorder_pid"
+      fi
+      saved_file=$filename
+    elif [[ $phase == selecting ]] && same_process "$pid" "$token"; then
       kill -TERM "$pid"
     elif [[ $phase == selecting && ! -f $RUNTIME_DIR/ready && ! -s $filename ]] &&
       same_process "$recorder_pid" "$recorder_token"; then
@@ -226,7 +238,6 @@ stop_recording() {
         exec {control_lock}>&-
         return 0
       fi
-      printf '%s\n' "$saved_file"
     fi
     while same_process "$pid" "$token" || same_process "$recorder_pid" "$recorder_token"; do
       sleep 0.1
@@ -243,6 +254,13 @@ stop_recording() {
         notify_saved "$saved_file" "$pid" "$token" "$control_lock"
       fi
     fi
+    if [[ ${snapshot[backend]} == ffmpeg && ! -d $RUNTIME_DIR/notified.$pid.$token ]]; then
+      # A stop during initialization can legitimately produce no frames.
+      exec {control_lock}>&-
+      [[ $phase == selecting ]]
+      return
+    fi
+    [[ -z $saved_file ]] || printf '%s\n' "$saved_file"
   fi
   exec {control_lock}>&-
 }
@@ -338,6 +356,55 @@ audio_source() {
   esac
 }
 
+camera_audio_source() {
+  local sink
+  case $1 in
+  default_input) printf 'default' ;;
+  default_output)
+    sink=$(pactl get-default-sink) && [[ -n $sink ]] || return 1
+    printf '%s.monitor' "$sink"
+    ;;
+  *) printf '%s' "${1#device:}" ;;
+  esac
+}
+
+build_camera_args() {
+  local source preview
+  local -a inputs=()
+  camera_device || return 1
+  RECORDER_ARGS=(-nostdin -n -hide_banner -loglevel error -nostats -xerror
+    -progress "$RUNTIME_DIR/progress" -f v4l2 -i "$CAMERA_DEVICE")
+  [[ $AUDIO_ENABLED == true ]] && inputs+=("$AUDIO_DEVICE")
+  [[ $MIC_ENABLED == true ]] && inputs+=("$MIC_DEVICE")
+  for source in "${inputs[@]}"; do
+    source=$(camera_audio_source "$source") || {
+      recording_error 'Could not determine the default desktop audio output.'
+      return 1
+    }
+    RECORDER_ARGS+=(-f pulse -i "$source")
+  done
+  RECORDER_ARGS+=(-map 0:v -c:v libx264 -preset veryfast -tune zerolatency -crf 18
+    -pix_fmt yuv420p -fps_mode vfr -flags:v +global_header -g 60)
+  case ${#inputs[@]} in
+  1) RECORDER_ARGS+=(-map 1:a) ;;
+  2) RECORDER_ARGS+=(-filter_complex '[1:a][2:a]amix=inputs=2[mix]' -map '[mix]') ;;
+  esac
+  if ((${#inputs[@]})); then RECORDER_ARGS+=(-c:a aac -b:a 192k); fi
+
+  # Encode once. Only the preview can drop frames or disconnect. Repeat the
+  # H.264 headers for the player while keeping them in the Matroska header.
+  preview='[f=mpegts:bsfs/v=dump_extra=freq=keyframe:select=v:onfail=ignore:use_fifo=1:fifo_options=drop_pkts_on_overflow=1]pipe:1'
+  RECORDER_ARGS+=(-f tee "[f=matroska]${filename##*/}|$preview")
+}
+
+camera_preview() {
+  # A paused preview must not hold the lock or pipe open if its parent dies.
+  exec {instance_lock}>&-
+  exec setpriv --pdeathsig TERM mpv --no-config --no-audio --no-osc --quiet --profile=low-latency --no-cache --untimed \
+    --demuxer-lavf-format=mpegts --demuxer-lavf-probesize=32768 --demuxer-lavf-analyzeduration=0.1 \
+    --title='Camera preview' --autofit=640x480 -
+}
+
 build_recorder_args() {
   local source audio='' cursor=no
   case $TARGET in
@@ -367,12 +434,12 @@ build_recorder_args() {
     source=region
     ;;
   camera)
-    camera_device || return 1
-    source="v4l2:$CAMERA_DEVICE"
+    build_camera_args
+    return
     ;;
   *) return 1 ;;
   esac
-  if [[ $WEBCAM_ENABLED == true && $TARGET != camera ]]; then
+  if [[ $WEBCAM_ENABLED == true ]]; then
     camera_device || return 1
     source+="|v4l2:$CAMERA_DEVICE;width=25%;height=25%;halign=end;valign=end"
   fi
@@ -416,6 +483,7 @@ notify_saved() {
 record() {
   local instance_lock startup_lock output_dir filename geometry='' recorder_pid='' selection_pid='' selection_token=''
   local ready_pid='' ready_token='' stop_pid='' stop_ack=false cancelled=false ready=false stopping=false count=0 result=0
+  local backend=gsr extension=mp4 preview_fd preview_pid='' preview_token=''
   init_runtime || return 1
   exec {startup_lock}>"$RUNTIME_DIR/control.lock"
   flock "$startup_lock"
@@ -429,7 +497,7 @@ record() {
     return 1
   }
   : >"$LOG_FILE"
-  rm -f -- "$SOCKET" "$RUNTIME_DIR/ready" "$RUNTIME_DIR/cancelled"
+  rm -f -- "$SOCKET" "$RUNTIME_DIR/ready" "$RUNTIME_DIR/cancelled" "$RUNTIME_DIR/progress"
   rmdir -- "$RUNTIME_DIR"/notified.* 2>/dev/null || true
   output_dir=${XDG_VIDEOS_DIR:-}
   [[ -n $output_dir ]] || output_dir=$(xdg-user-dir VIDEOS 2>/dev/null) || true
@@ -438,9 +506,10 @@ record() {
     recording_error "Could not create $output_dir"
     return 1
   }
-  filename="$output_dir/screenrecording-$(date +'%Y-%m-%d_%H-%M-%S')-$$.mp4"
-  if ! jq -n --arg state selecting --arg file "$filename" --argjson pid "$$" \
-    --arg token "$(process_token "$$")" '{state: $state, file: $file, pid: $pid, token: $token}' >"$RUNTIME_DIR/state.$$" ||
+  if [[ $TARGET == camera ]]; then backend=ffmpeg extension=mkv; fi
+  filename="$output_dir/screenrecording-$(date +'%Y-%m-%d_%H-%M-%S')-$$.$extension"
+  if ! jq -n --arg state selecting --arg file "$filename" --argjson pid "$$" --arg backend "$backend" \
+    --arg token "$(process_token "$$")" '{state: $state, file: $file, pid: $pid, token: $token, backend: $backend}' >"$RUNTIME_DIR/state.$$" ||
     ! mv -- "$RUNTIME_DIR/state.$$" "$STATE_FILE"; then
     rm -f -- "$RUNTIME_DIR/state.$$"
     recording_error 'Could not write recording state; recording was cancelled.'
@@ -453,6 +522,7 @@ record() {
     local -A snapshot
     # An unexpected supervisor exit must leave a live recorder discoverable.
     read_state snapshot && state_process_alive snapshot recorder && return
+    if same_process "$preview_pid" "$preview_token"; then kill -TERM "$preview_pid" 2>/dev/null || true; fi
     [[ -n $ready_pid ]] && wait "$ready_pid" 2>/dev/null || true
     [[ -n $stop_pid ]] && wait "$stop_pid" 2>/dev/null || true
     same_process "$selection_pid" "$selection_token" && kill "$selection_pid" 2>/dev/null || true
@@ -468,7 +538,11 @@ record() {
     if [[ -f $RUNTIME_DIR/ready || -s $filename ]]; then ready=true; fi
     if [[ $ready == false ]]; then cancelled=true; else set_phase saving; fi
     same_process "$selection_pid" "$selection_token" && kill "$selection_pid" 2>/dev/null || true
-    [[ -n $recorder_pid ]] && kill -INT "$recorder_pid" 2>/dev/null || true
+    if [[ $TARGET == camera ]]; then
+      [[ -n $recorder_pid ]] && kill -TERM "$recorder_pid" 2>/dev/null || true
+    else
+      [[ -n $recorder_pid ]] && kill -INT "$recorder_pid" 2>/dev/null || true
+    fi
   }
   trap cleanup_recording EXIT
   trap cancel_recording INT TERM
@@ -491,6 +565,11 @@ record() {
     exit 1
   fi
   [[ $stopping == true ]] && exit 0
+  if [[ $TARGET == camera ]]; then
+    exec {preview_fd}> >(camera_preview)
+    preview_pid=$!
+    preview_token=$(process_token "$preview_pid") || true
+  fi
   (
     # Publish the child identity before exec, so even startup remains recoverable
     # if the supervisor disappears. exec preserves this PID and its start time.
@@ -503,18 +582,34 @@ record() {
       exit 1
     fi
     [[ -f $RUNTIME_DIR/cancelled ]] && exit 0
+    if [[ $TARGET == camera ]]; then
+      # Only the generated basename goes through tee's special path syntax.
+      cd -- "$output_dir" || exit 1
+      exec ffmpeg "${RECORDER_ARGS[@]}" >&"$preview_fd"
+    fi
     exec gpu-screen-recorder "${RECORDER_ARGS[@]}"
   ) &
   recorder_pid=$!
+  if [[ $TARGET == camera ]]; then exec {preview_fd}>&-; fi
   count=0
   while kill -0 "$recorder_pid" 2>/dev/null; do
+    if [[ $TARGET == camera && $ready == false ]] && rg -q '^frame=[1-9]' "$RUNTIME_DIR/progress" 2>/dev/null; then
+      touch "$RUNTIME_DIR/ready"
+    fi
     if [[ $ready == false && -f $RUNTIME_DIR/ready ]]; then
       ready=true
       [[ -n $ready_pid ]] && wait "$ready_pid" 2>/dev/null || true
       ready_pid='' ready_token=''
       if [[ $stopping == true ]]; then set_phase saving; else set_phase recording; fi
     fi
-    if [[ $stopping == true && $ready == false ]]; then
+    if [[ $stopping == true && $TARGET == camera && $ready == true ]]; then
+      # Normally mpv exits on EOF. Release the pipe if a paused player blocks
+      # the encoder while it flushes its last frames.
+      count=$((count + 1))
+      if ((count == 5)) && same_process "$preview_pid" "$preview_token"; then
+        kill -TERM "$preview_pid" 2>/dev/null || true
+      fi
+    elif [[ $stopping == true && $ready == false ]]; then
       count=$((count + 1))
       if [[ -n $stop_pid ]] && ! kill -0 "$stop_pid" 2>/dev/null; then
         wait "$stop_pid" && stop_ack=true
@@ -543,6 +638,9 @@ record() {
     sleep 0.1
   done
   wait "$recorder_pid" || result=$?
+  # FFmpeg returns 255 after a graceful stop by signal. An unsolicited exit
+  # with the same status must still report a failed capture.
+  if [[ $TARGET == camera && $stopping == true && $result == 255 ]]; then result=0; fi
   if ((result == 0)) && [[ -s $filename ]]; then
     [[ -n $ready_pid ]] && wait "$ready_pid" 2>/dev/null || true
     [[ -n $stop_pid ]] && wait "$stop_pid" 2>/dev/null || true
