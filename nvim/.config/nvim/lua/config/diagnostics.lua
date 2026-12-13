@@ -58,7 +58,7 @@ vim.keymap.set("n", "yoe", function()
   virtual_text = not multiline_diagnostics
 
   vim.diagnostic.config({
-    virtual_lines = multiline_diagnostics,
+    virtual_lines = multiline_diagnostics and { overflow = "wrap" } or false,
     virtual_text = virtual_text,
   })
 end, { desc = "Toggle multiline diagnostics" })
