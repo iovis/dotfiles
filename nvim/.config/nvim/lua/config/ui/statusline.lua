@@ -134,26 +134,8 @@ local function file_icon()
 end
 
 local function diagnostics()
-  local parts = {}
-  local defs = {
-    { severity = vim.diagnostic.severity.ERROR, icon = "󰅚 ", group = "DiagnosticError" },
-    { severity = vim.diagnostic.severity.WARN, icon = "󰀪 ", group = "DiagnosticWarn" },
-    { severity = vim.diagnostic.severity.INFO, icon = "󰋽 ", group = "DiagnosticInfo" },
-    { severity = vim.diagnostic.severity.HINT, icon = "󰌶 ", group = "DiagnosticHint" },
-  }
-
-  for _, item in ipairs(defs) do
-    local count = #vim.diagnostic.get(0, { severity = item.severity })
-    if count > 0 then
-      table.insert(parts, hl(item.group, ("%s%d"):format(item.icon, count)))
-    end
-  end
-
-  if vim.tbl_isempty(parts) then
-    return ""
-  end
-
-  return " " .. table.concat(parts, " ")
+  local status = vim.diagnostic.status(0)
+  return status ~= "" and " " .. status or ""
 end
 
 local function muxi_marks()
