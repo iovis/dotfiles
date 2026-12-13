@@ -16,6 +16,11 @@ local function has_neighbor(direction)
 end
 
 local function sign_for(direction)
+  -- Move the right or bottom divider unless we're at that edge
+  if direction == "h" or direction == "k" then
+    return is_edge(opposites[direction]) and "+" or "-"
+  end
+
   return is_edge(direction) and "-" or "+"
 end
 
