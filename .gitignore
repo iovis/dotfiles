@@ -1,6 +1,9 @@
 # aerc
 /aerc/.config/aerc/accounts.conf
 
+# chawan
+/chawan/.config/chawan/history.uri
+
 # fish
 /fish/.config/fish/fish_variables
 /fish/.config/fish/local/*
