@@ -21,6 +21,15 @@ fi
 
 brew bundle --file "$DOTFILES/brew/.config/Brewfile"
 
+qmk_data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
+qmk_dir="$qmk_data_home/qmk"
+if ! qmk --version >/dev/null 2>&1 || [ ! -x "$qmk_dir/bin/avr-gcc" ] || [ ! -x "$qmk_dir/bin/arm-none-eabi-gcc" ]; then
+  echo "[$(date '+%Y-%m-%d %H:%M')] Installing QMK"
+  # Let uv manage Python so brew autoremove cannot break the CLI.
+  curl -fsSL https://install.qmk.fm |
+    XDG_DATA_HOME="$qmk_data_home" QMK_DISTRIB_DIR="$qmk_dir" UV_MANAGED_PYTHON=1 sh -s -- --skip-uv
+fi
+
 echo "[$(date '+%Y-%m-%d %H:%M')] Stow"
 cd "$DOTFILES" || exit
 stow --restow aerc aerospace bat brew chawan fish fzf ghostty git hammerspoon kitty lazygit llvm opencode mise muxi nvim pry starship stylua tldr tmux vim wezterm yazi

@@ -1,13 +1,12 @@
 tap "nikitabobko/tap"
-tap "osx-cross/arm", trusted: { formulae: ["arm-none-eabi-binutils", "arm-none-eabi-gcc@8"] }
-tap "osx-cross/avr", trusted: { formulae: ["avr-binutils", "avr-gcc@8"] }
-tap "qmk/qmk", trusted: { formulae: ["hid_bootloader_cli", "mdloader"] }
 # GNU Privacy Guard (OpenPGP)
 brew "gnupg"
 # Email client that runs in your terminal
 brew "aerc"
 # Tool for generating GNU Standards-compliant Makefiles
 brew "automake"
+# Library for communicating with USB and Bluetooth HID devices
+brew "hidapi"
 # Clone of cat(1) with syntax highlighting and Git integration
 brew "bat"
 # Generate compilation database for clang tooling
@@ -16,6 +15,8 @@ brew "bear"
 brew "btop"
 # TUI web browser with CSS, inline image and JavaScript support
 brew "chawan"
+# Formatting tools for C, C++, Obj-C, Java, JavaScript, TypeScript
+brew "clang-format"
 # Statistics utility to count lines of code
 brew "cloc"
 # Cross-platform make
@@ -24,6 +25,8 @@ brew "cmake"
 brew "coreutils"
 # Diff that understands syntax
 brew "difftastic"
+# Convert text between DOS, UNIX, and Mac formats
+brew "dos2unix"
 # View disk space usage and delete unwanted data, fast
 brew "dua-cli"
 # Modern, maintained replacement for ls
@@ -66,6 +69,8 @@ brew "lazygit"
 brew "less"
 # Next-gen compiler infrastructure
 brew "llvm"
+# Utility for directing compilation
+brew "make"
 # Nice to use pager for humans
 brew "moor"
 # Remote terminal application
@@ -128,8 +133,6 @@ brew "yt-dlp"
 brew "zoxide"
 # UNIX shell (command interpreter)
 brew "zsh"
-# Quantum Mechanical Keyboard (QMK) Firmware
-brew "qmk/qmk/qmk", trusted: true
 # Password manager that keeps all passwords secure behind one password
 cask "1password"
 # AeroSpace is an i3-like tiling window manager for macOS
