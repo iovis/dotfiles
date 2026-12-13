@@ -44,6 +44,10 @@ vim.opt_local.formatoptions:append("tcroqnl1jp")
 -- Allow *, -, +, ?, > to auto-create the character on line change
 vim.opt_local.comments = "b:*,b:- [ ],b:- [x],b:-,n:>"
 
+vim.keymap.set("n", "yoc", function()
+  vim.opt_local.conceallevel = vim.wo.conceallevel == 2 and 0 or 2
+end, { buf = 0, desc = "Toggle conceallevel" })
+
 vim.keymap.set("n", "gd", Snacks.image.hover, {
   desc = "Preview image",
   buf = 0,

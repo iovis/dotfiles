@@ -391,14 +391,6 @@ vim.keymap.set("n", "yop", function()
   vim.notify(vim.wo.winpinned and "Window pinned" or "Window unpinned")
 end, { desc = "Toggle window pinning" })
 
-vim.keymap.set("n", "yoc", function()
-  if vim.o.conceallevel == 2 then
-    vim.o.conceallevel = 0
-  else
-    vim.o.conceallevel = 2
-  end
-end, { desc = "Toggle conceallevel" })
-
 vim.keymap.set("n", "yoa", function()
   vim.g.autoformat = not vim.g.autoformat
 

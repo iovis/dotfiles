@@ -151,10 +151,12 @@ vim.api.nvim_create_autocmd("LspAttach", {
       vim.notify("LSP Codelens: " .. tostring(vim.lsp.codelens.is_enabled()), vim.log.levels.WARN)
     end
 
-    vim.keymap.set("n", "yoc", toggle_codelens, {
-      desc = "toggle vim.lsp.codelens",
-      buf = bufnr,
-    })
+    if vim.bo[bufnr].filetype ~= "markdown" then
+      vim.keymap.set("n", "yoc", toggle_codelens, {
+        desc = "toggle vim.lsp.codelens",
+        buf = bufnr,
+      })
+    end
 
     ---- Commands
     -- nmap("<leader>lI", ":LspOrganizeImports<cr>")
