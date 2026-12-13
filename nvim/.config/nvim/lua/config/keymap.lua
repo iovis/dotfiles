@@ -344,6 +344,8 @@ vim.keymap.set("x", "<up>", "an", { remap = true, desc = "[Treesitter] Increase 
 vim.keymap.set("x", "<down>", "in", { remap = true, desc = "[Treesitter] Decrease selection" })
 vim.keymap.set("x", "<left>", "[n", { remap = true, desc = "[Treesitter] Previous sibling" })
 vim.keymap.set("x", "<right>", "]n", { remap = true, desc = "[Treesitter] Next sibling" })
+vim.keymap.set("x", "<s-left>", "[N", { remap = true, desc = "[Treesitter] Extend to previous sibling" })
+vim.keymap.set("x", "<s-right>", "]N", { remap = true, desc = "[Treesitter] Extend to next sibling" })
 
 ---- Quick File access
 -- Config files
