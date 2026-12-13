@@ -1,8 +1,6 @@
 ---- Insert mode
 -- Exit
-vim.keymap.set("i", "kj", "<esc>")
-vim.keymap.set("i", "KJ", "<esc>")
-vim.keymap.set("i", "Kj", "<esc>")
+vim.keymap.set("i", { "kj", "KJ", "Kj" }, "<esc>")
 
 -- Quick expansions
 vim.keymap.set("i", "<m-,>", "<c-o>A,")
@@ -28,9 +26,8 @@ vim.keymap.set("i", "<m-cr>", function()
 end, { expr = true })
 
 -- Movement
-vim.keymap.set("i", "<m-left>", "<s-left>")
+vim.keymap.set("i", { "<m-left>", "<m-h>" }, "<s-left>")
 vim.keymap.set("i", "<m-right>", "<s-right>")
-vim.keymap.set("i", "<m-h>", "<s-left>")
 vim.keymap.set("i", "<m-l>", "<c-o>e<right>")
 vim.keymap.set("i", "<m-bs>", "<c-w>")
 
@@ -41,15 +38,12 @@ vim.keymap.set("i", "<m-O>", "<esc>O")
 vim.keymap.set("i", "<m-o>", "<esc>o")
 
 ---- Terminal mode
-vim.keymap.set("t", "<c-/>", [[<c-\><c-n>]])
-vim.keymap.set("t", "<c-_>", [[<c-\><c-n>]])
+vim.keymap.set("t", { "<c-/>", "<c-_>" }, [[<c-\><c-n>]])
 
 ---- Operator pending mode (text objects)
 -- Whole WORD is kinda awkward to press
-vim.keymap.set({ "o", "x" }, "ao", "aW")
-vim.keymap.set({ "o", "x" }, "io", "iW")
-vim.keymap.set({ "o", "x" }, "ag", "aW")
-vim.keymap.set({ "o", "x" }, "ig", "iW")
+vim.keymap.set({ "o", "x" }, { "ao", "ag" }, "aW")
+vim.keymap.set({ "o", "x" }, { "io", "ig" }, "iW")
 
 ---- Command mode
 vim.keymap.set("c", "kj", "<c-f>")
@@ -74,10 +68,8 @@ vim.keymap.set("c", "/", function()
 end, { expr = true })
 
 -- Movement
-vim.keymap.set("c", "<m-left>", "<s-left>")
-vim.keymap.set("c", "<m-right>", "<s-right>")
-vim.keymap.set("c", "<m-h>", "<s-left>")
-vim.keymap.set("c", "<m-l>", "<s-right>")
+vim.keymap.set("c", { "<m-left>", "<m-h>" }, "<s-left>")
+vim.keymap.set("c", { "<m-right>", "<m-l>" }, "<s-right>")
 vim.keymap.set("c", "<m-bs>", "<c-w>")
 
 vim.keymap.set("c", "<c-a>", "<c-b>")
@@ -87,11 +79,7 @@ vim.keymap.set("c", "<c-j>", "<down>")
 vim.keymap.set("c", "<c-k>", "<up>")
 
 ---- Normal/Visual modes
-vim.keymap.set("n", "'", "<nop>")
-vim.keymap.set("n", "<leader>a", "<nop>")
-vim.keymap.set("n", "<leader>f", "<nop>")
-vim.keymap.set("n", "<leader>s", "<nop>")
-vim.keymap.set("n", "<leader>u", "<nop>")
+vim.keymap.set("n", { "'", "<leader>a", "<leader>f", "<leader>s", "<leader>u" }, "<nop>")
 vim.keymap.set({ "n", "x" }, "<space>", "<nop>")
 vim.keymap.set({ "n", "x" }, "<s-space>", "<leader>", { remap = true })
 
@@ -185,8 +173,7 @@ vim.keymap.set("n", "<leader>h", "<c-w>s")
 vim.keymap.set("n", "<leader>S", "<cmd>botright split<cr>")
 
 vim.keymap.set("n", "<leader>c", "<c-w>c")
-vim.keymap.set("n", "<leader>0", "<c-w>=")
-vim.keymap.set("n", "<leader>=", "<c-w>=")
+vim.keymap.set("n", { "<leader>0", "<leader>=" }, "<c-w>=")
 
 vim.keymap.set("n", "<leader>H", "<c-w>H")
 vim.keymap.set("n", "<leader>J", "<c-w>J")
@@ -207,8 +194,7 @@ local function maximize_pane()
   vim.o.cmdheight = cmdheight
 end
 
-vim.keymap.set("n", "<c-cr>", maximize_pane, { desc = "Maximize pane" })
-vim.keymap.set("n", "<c-m>", maximize_pane, { desc = "Maximize pane" })
+vim.keymap.set("n", { "<c-cr>", "<c-m>" }, maximize_pane, { desc = "Maximize pane" })
 
 -- Copy/Paste
 vim.keymap.set("n", "Y", "y$")

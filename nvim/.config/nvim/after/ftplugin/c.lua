@@ -8,8 +8,7 @@ vim.keymap.set("n", "<leader>al", "<cmd>LspClangdSwitchSourceHeader<cr>", { buf 
 ---- runnables
 if u.current_file():match("ext/") then
   ---- Ruby C Extension
-  vim.keymap.set("n", "m<cr>", "<cmd>Tux bear -- rake<cr>", { buf = 0 })
-  vim.keymap.set("n", "s<cr>", "<cmd>Tux bear -- rake<cr>", { buf = 0 })
+  vim.keymap.set("n", { "m<cr>", "s<cr>" }, "<cmd>Tux bear -- rake<cr>", { buf = 0 })
   vim.keymap.set("n", "<leader>sw", "<cmd>Tux watchexec -e c,h,rb -c clear -- bear -- rake<cr>", { buf = 0 })
 elseif vim.uv.cwd():match("qmk_userspace") then
   if u.current_file():match("keyboards/") then

@@ -2,8 +2,7 @@ local u = require("config.utils")
 
 ---- muxi
 if u.current_file():match("muxi/") then
-  vim.keymap.set("n", "m<cr>", ":silent !muxi init<cr>", { buf = 0 })
-  vim.keymap.set("n", "<leader>so", ":silent !muxi init<cr>", { buf = 0 })
+  vim.keymap.set("n", { "m<cr>", "<leader>so" }, ":silent !muxi init<cr>", { buf = 0 })
 elseif u.current_file() == "Cargo.toml" then
   if vim.g.custom_hooks then
     -- Only clean up autocmds belonging to this buffer

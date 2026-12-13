@@ -3,5 +3,4 @@
 vim.wo.foldmethod = "indent"
 
 local opts = { buf = 0, nowait = true }
-vim.keymap.set("n", "q", "<cmd>close<cr>", opts)
-vim.keymap.set("n", "<cr>", "<cmd>close<cr>", opts)
+vim.keymap.set("n", { "q", "<cr>" }, "<cmd>close<cr>", opts)
