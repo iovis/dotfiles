@@ -230,6 +230,13 @@ hl.window_rule({
 })
 
 hl.window_rule({
+  name = "little-zen",
+  match = { class = "^zen$", initial_title = "^Little Zen$" },
+  float = true,
+  size = { "window_w", "min(window_h, monitor_h * 0.8)" },
+})
+
+hl.window_rule({
   name = "zen-settings",
   match = { class = "^zen$", initial_title = "^Settings$" },
   float = true,
