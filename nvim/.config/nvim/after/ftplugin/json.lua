@@ -5,12 +5,12 @@ if u.current_file() == "package.json" then
   if vim.g.custom_hooks then
     -- Only clean up autocmds belonging to this buffer
     local augroup = vim.api.nvim_create_augroup("node_dependencies", { clear = false })
-    vim.api.nvim_clear_autocmds({ group = augroup, buffer = 0 })
+    vim.api.nvim_clear_autocmds({ group = augroup, buf = 0 })
 
     vim.api.nvim_create_autocmd({ "BufWinEnter", "BufWritePost" }, {
       desc = "Check Node dependencies",
       group = augroup,
-      buffer = vim.api.nvim_get_current_buf(),
+      buf = 0,
       callback = function()
         require("config.hooks.dependencies").run("npm")
       end,
@@ -19,13 +19,13 @@ if u.current_file() == "package.json" then
 elseif u.current_file():match("swaync/") then
   -- Only clean up autocmds belonging to this buffer
   local augroup = vim.api.nvim_create_augroup("swaync_reload", { clear = false })
-  vim.api.nvim_clear_autocmds({ group = augroup, buffer = 0 })
+  vim.api.nvim_clear_autocmds({ group = augroup, buf = 0 })
 
   -- /etc/xdg/swaync/config.json
   vim.api.nvim_create_autocmd("BufWritePost", {
     desc = "Reload SwayNC on save",
     group = augroup,
-    buffer = vim.api.nvim_get_current_buf(),
+    buf = 0,
     callback = function()
       vim.cmd("silent !systemctl --user restart swaync.service")
     end,

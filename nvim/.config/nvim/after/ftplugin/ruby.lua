@@ -20,12 +20,12 @@ elseif u.current_file() == "Gemfile" then
   if vim.g.custom_hooks then
     -- Only clean up autocmds belonging to this buffer
     local augroup = vim.api.nvim_create_augroup("bundler_dependencies", { clear = false })
-    vim.api.nvim_clear_autocmds({ group = augroup, buffer = 0 })
+    vim.api.nvim_clear_autocmds({ group = augroup, buf = 0 })
 
     vim.api.nvim_create_autocmd({ "BufWinEnter", "BufWritePost" }, {
       desc = "Check bundler dependencies",
       group = augroup,
-      buffer = vim.api.nvim_get_current_buf(),
+      buf = 0,
       callback = function()
         require("config.hooks.dependencies").run("bundler")
       end,
