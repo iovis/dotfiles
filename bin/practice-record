@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+fail() {
+  printf 'practice-record: %s\n' "$1" >&2
+  notify-send -u critical 'Practice recording' "$1" || true
+  exit 1
+}
+
+# Only stop our own recording, even if a device has since been unplugged.
+session="${XDG_RUNTIME_DIR:-/tmp}/screenrecord-$UID/practice"
+if status=$(screenrecord --status); then
+  [[ -s $session && $(<"$session") == "$(jq -r '.file' <<<"$status")" ]] ||
+    fail 'Another recording is in progress.'
+  exec screenrecord --stop
+fi
+
+shopt -s nullglob
+cameras=(/dev/v4l/by-id/usb-Opal_Opal_C1_*-video-index0)
+((${#cameras[@]} == 1)) || fail 'Connect one Opal C1 camera.'
+
+mic=$(pactl --format=json list sources | jq -e '
+  [.[] | select(.name | startswith("alsa_input.usb-Focusrite_Scarlett_Solo_")
+                     and endswith(".HiFi__Mic1__source"))]
+  | select(length == 1) | .[0]
+') || fail 'Scarlett Solo Input 1 Mic is unavailable.'
+jq -e '.mute == false' <<<"$mic" >/dev/null || fail 'Unmute Scarlett Solo Input 1 Mic first.'
+
+XDG_VIDEOS_DIR="$HOME/Videos/Violin" \
+  screenrecord --camera "${cameras[0]}" --no-audio --mic-device "device:$(jq -r '.name' <<<"$mic")"
+screenrecord --status | jq -er '.file' >"$session"
