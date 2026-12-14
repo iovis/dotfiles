@@ -8,7 +8,7 @@ STATE_FILE="$RUNTIME_DIR/state.json"
 SOCKET="$RUNTIME_DIR/recorder.sock"
 LOG_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/screenrecord/last.log"
 ERROR_LOG_FILE="${LOG_FILE%/*}/last-error.log"
-TARGET='' MONITOR='' CAMERA_DEVICE=''
+TARGET='' MONITOR='' CAMERA_DEVICE='' CAMERA_INFO=''
 MIC_ENABLED=false MIC_DEVICE=default_input
 AUDIO_ENABLED=true AUDIO_DEVICE=default_output WEBCAM_ENABLED=false
 CURSOR_ENABLED=true
@@ -21,7 +21,8 @@ Usage: screenrecord [TARGET] [SETTINGS]
 
 With no target, show setup in the current terminal, or stop and save an active
 recording immediately. Desktop recordings use 60 fps. Camera-only recordings
-use the camera's frame rate and save an MKV with the selected audio.
+save an MKV with the selected audio. For the Opal C1, prefer 1080p at 30 fps
+and use 720p at 30 fps when 1080p is unavailable.
 Closing the silent mpv preview leaves the recording running.
 Settings apply to this invocation only.
 
@@ -343,10 +344,25 @@ camera_device() {
     IFS=$'\t' read -r CAMERA_DEVICE description < <(camera_devices) || true
   fi
   if [[ -z $CAMERA_DEVICE || $CAMERA_DEVICE == *['|;'$'\n']* ]] ||
-    ! v4l2-ctl -d "$CAMERA_DEVICE" --info 2>/dev/null | rg -q 'Video Capture'; then
+    ! CAMERA_INFO=$(LC_ALL=C v4l2-ctl -d "$CAMERA_DEVICE" --info 2>/dev/null) ||
+    [[ $CAMERA_INFO != *'Video Capture'* ]]; then
     recording_error "No usable camera found: ${CAMERA_DEVICE:-none}."
     return 1
   fi
+}
+
+opal_camera_size() {
+  rg -q '^\s*Card type\s*:\s*Opal C1(:|$)' <<<"$CAMERA_INFO" || return 1
+  # The same C1 can expose different modes after a USB reconnect.
+  LC_ALL=C v4l2-ctl -d "$CAMERA_DEVICE" --list-formats-ext 2>/dev/null |
+    awk -v nv12="'NV12'" '
+      $1 ~ /^\[[0-9]+\]:$/ { raw = ($2 == nv12); size = "" }
+      $1 == "Size:" { size = $3 }
+      raw && $1 == "Interval:" && $2 == "Discrete" && $4 ~ /^\(30(\.0+)?$/ { supported[size] = 1 }
+      END {
+        if (supported["1920x1080"]) print "1920x1080"
+        else if (supported["1280x720"]) print "1280x720"
+      }'
 }
 
 audio_source() {
@@ -369,11 +385,15 @@ camera_audio_source() {
 }
 
 build_camera_args() {
-  local source preview
+  local source preview size
   local -a inputs=()
   camera_device || return 1
   RECORDER_ARGS=(-nostdin -n -hide_banner -loglevel error -nostats -xerror
-    -progress "$RUNTIME_DIR/progress" -f v4l2 -i "$CAMERA_DEVICE")
+    -progress "$RUNTIME_DIR/progress" -f v4l2)
+  if size=$(opal_camera_size) && [[ -n $size ]]; then
+    RECORDER_ARGS+=(-video_size "$size" -framerate 30)
+  fi
+  RECORDER_ARGS+=(-i "$CAMERA_DEVICE")
   [[ $AUDIO_ENABLED == true ]] && inputs+=("$AUDIO_DEVICE")
   [[ $MIC_ENABLED == true ]] && inputs+=("$MIC_DEVICE")
   for source in "${inputs[@]}"; do
@@ -385,9 +405,12 @@ build_camera_args() {
   done
   RECORDER_ARGS+=(-map 0:v -c:v libx264 -preset veryfast -tune zerolatency -crf 18
     -pix_fmt yuv420p -fps_mode vfr -flags:v +global_header -g 60)
+  # Pulse timestamps can jump backwards at startup. Give each input a
+  # continuous sample clock before mixing or encoding it as AAC.
+  local sync_audio='aresample=async=1:first_pts=0'
   case ${#inputs[@]} in
-  1) RECORDER_ARGS+=(-map 1:a) ;;
-  2) RECORDER_ARGS+=(-filter_complex '[1:a][2:a]amix=inputs=2[mix]' -map '[mix]') ;;
+  1) RECORDER_ARGS+=(-map 1:a -af "$sync_audio") ;;
+  2) RECORDER_ARGS+=(-filter_complex "[1:a]${sync_audio}[desktop];[2:a]${sync_audio}[mic];[desktop][mic]amix=inputs=2[mix]" -map '[mix]') ;;
   esac
   if ((${#inputs[@]})); then RECORDER_ARGS+=(-c:a aac -b:a 192k); fi
 
