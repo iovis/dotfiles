@@ -112,7 +112,7 @@
     "return-type": "json"
   },
   "disk": {
-    "format": "  {percentage_used}%  ",
+    "format": "  {percentage_used}% ",
     "interval": 30,
     "states": {
       "critical": 90
@@ -126,7 +126,7 @@
     "unit": "GB"
   },
   "disk#secondary": {
-    "format": " {percentage_used}%  ",
+    "format": "  {percentage_used}% ",
     "interval": 30,
     "states": {
       "critical": 90
