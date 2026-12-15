@@ -13,7 +13,7 @@ tabs = ["playback", "output", "recording", "input", "configuration"]
 # '
 [[filters]]
 matches = [
-  { "node.name" = "alsa_output.pci-0000_01_00.1.hdmi-stereo" },
+  # { "node.name" = "alsa_output.pci-0000_01_00.1.hdmi-stereo" },  # monitor
   { "node.name" = "alsa_output.usb-Generic_USB_Audio-00.HiFi__SPDIF__sink" },
   { "node.name" = "alsa_output.usb-Generic_USB_Audio-00.HiFi__Headphones__sink" },
 ]
