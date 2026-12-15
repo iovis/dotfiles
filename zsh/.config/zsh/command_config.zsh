@@ -29,6 +29,11 @@ if type fzf > /dev/null; then
   source <(fzf --zsh)
 fi
 
+# gh
+if type gh > /dev/null; then
+  alias gas="gh auth switch"
+fi
+
 # just
 if type just > /dev/null; then
   alias j="just"
