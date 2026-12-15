@@ -5,12 +5,6 @@ return {
   version = "*",
   dependencies = { "nvim-tree/nvim-web-devicons" },
   lazy = false,
-  cmd = { "Oil" },
-  keys = {
-    { ",", "<cmd>Oil --float<cr>" },
-    { "-", "<cmd>Oil<cr>" },
-    { "_", "<cmd>Oil .<cr>" },
-  },
   config = function()
     local oil = require("oil")
     local actions = require("oil.actions")
@@ -161,5 +155,11 @@ return {
         },
       },
     })
+
+    vim.keymap.set("n", ",", oil.open_float)
+    vim.keymap.set("n", "-", oil.open)
+    vim.keymap.set("n", "_", function()
+      oil.open(".")
+    end)
   end,
 }
