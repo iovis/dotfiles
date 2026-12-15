@@ -1,16 +1,13 @@
 [alias]
   branch-name = !git rev-parse --abbrev-ref HEAD
   default-branch = !awk -F'/' '{print $NF}' .git/refs/remotes/origin/HEAD
-
-  excluded = ls-files --ignored --others --exclude-from=.git/info/exclude
-  ignored = !git status -s --ignored | rg '^!!\\s*' -r '' | sort
-
-  publish = !git push -u origin $(git branch-name)
-  unpublish = !git push origin :$(git branch-name)
-
-  files-changed = !git diff --name-only $(git merge-base HEAD $(git default-branch))
   diff-main = !git diff $(git merge-base HEAD $(git default-branch))
+  excluded = ls-files --ignored --others --exclude-from=.git/info/exclude
+  files-changed = !git diff --name-only $(git merge-base HEAD $(git default-branch))
+  ignored = !git status -s --ignored | rg '^!!\\s*' -r '' | sort
+  publish = !git push -u origin $(git branch-name)
   stat = !git diff --stat $(git merge-base HEAD $(git default-branch))
+  unpublish = !git push origin :$(git branch-name)
 [branch]
   sort = -committerdate
 [color]
@@ -25,6 +22,12 @@
   # For big repositories
   ; fsmonitor = true
   ; untrackedCache = true
+[credential "https://gist.github.com"]
+	helper =
+	helper = !gh auth git-credential
+[credential "https://github.com"]
+	helper =
+	helper = !gh auth git-credential
 [diff]
   algorithm = histogram
   colorMoved = plain
@@ -55,10 +58,10 @@
   autoSquash = true
   autoStash = true
   updateRefs = true
+[submodule]
+  recurse = true
 [tag]
   sort = version:refname
 [user]
-  name = David Marchante
   email = davidmarchan@gmail.com
-[submodule]
-  recurse = true
+  name = David Marchante
