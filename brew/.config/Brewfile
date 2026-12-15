@@ -5,8 +5,6 @@ brew "gnupg"
 brew "aerc"
 # Tool for generating GNU Standards-compliant Makefiles
 brew "automake"
-# Library for communicating with USB and Bluetooth HID devices
-brew "hidapi"
 # Clone of cat(1) with syntax highlighting and Git integration
 brew "bat"
 # Generate compilation database for clang tooling
@@ -53,6 +51,8 @@ brew "go"
 brew "gopls"
 # Command-line hex viewer
 brew "hexyl"
+# Library for communicating with USB and Bluetooth HID devices
+brew "hidapi"
 # Improved top (interactive process viewer)
 brew "htop"
 # Command-line benchmarking tool
