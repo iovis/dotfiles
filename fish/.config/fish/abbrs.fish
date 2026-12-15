@@ -15,3 +15,4 @@ abbr rli RUST_LOG=info
 
 ## other
 abbr !! --position anywhere --function __fish_last_history_item
+abbr gas gh auth switch
