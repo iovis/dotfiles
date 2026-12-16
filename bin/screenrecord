@@ -21,9 +21,9 @@ Usage: screenrecord [TARGET] [SETTINGS]
 
 With no target, show setup in the current terminal, or stop and save an active
 recording immediately. Desktop recordings use 60 fps. Camera-only recordings
-save an MKV with the selected audio. For the Opal C1, prefer 1080p at 30 fps
-and use 720p at 30 fps when 1080p is unavailable.
-Closing the silent mpv preview leaves the recording running.
+save an MKV with the selected audio. For the Opal C1, prefer 1440p at 30 fps
+and fall back to 1080p or 720p at 30 fps when needed.
+Closing the silent mpv preview stops and saves the camera recording.
 Settings apply to this invocation only.
 
 Targets:
@@ -360,7 +360,8 @@ opal_camera_size() {
       $1 == "Size:" { size = $3 }
       raw && $1 == "Interval:" && $2 == "Discrete" && $4 ~ /^\(30(\.0+)?$/ { supported[size] = 1 }
       END {
-        if (supported["1920x1080"]) print "1920x1080"
+        if (supported["2560x1440"]) print "2560x1440"
+        else if (supported["1920x1080"]) print "1920x1080"
         else if (supported["1280x720"]) print "1280x720"
       }'
 }
@@ -421,11 +422,15 @@ build_camera_args() {
 }
 
 camera_preview() {
+  # Keep playback settings isolated, but use the usual Hyprland resize keys.
+  local scale_script="${XDG_CONFIG_HOME:-$HOME/.config}/mpv/scripts/hyprland-window-scale.lua"
+  local -a scripts=()
+  [[ -r $scale_script ]] && scripts+=("--script=$scale_script")
   # A paused preview must not hold the lock or pipe open if its parent dies.
   exec {instance_lock}>&-
-  exec setpriv --pdeathsig TERM mpv --no-config --no-audio --no-osc --quiet --profile=low-latency --no-cache --untimed \
+  exec setpriv --pdeathsig TERM mpv --no-config "${scripts[@]}" --no-audio --no-osc --quiet --profile=low-latency --no-cache --untimed \
     --demuxer-lavf-format=mpegts --demuxer-lavf-probesize=32768 --demuxer-lavf-analyzeduration=0.1 \
-    --title='Camera preview' --autofit=640x480 -
+    --title='Camera preview' --autofit=50%x50% -
 }
 
 build_recorder_args() {
@@ -624,6 +629,10 @@ record() {
       [[ -n $ready_pid ]] && wait "$ready_pid" 2>/dev/null || true
       ready_pid='' ready_token=''
       if [[ $stopping == true ]]; then set_phase saving; else set_phase recording; fi
+    fi
+    # The tee muxer tolerates a broken preview pipe so FFmpeg can finalize the MKV.
+    if [[ $TARGET == camera && $stopping == false ]] && ! kill -0 "$preview_pid" 2>/dev/null; then
+      cancel_recording
     fi
     if [[ $stopping == true && $TARGET == camera && $ready == true ]]; then
       # Normally mpv exits on EOF. Release the pipe if a paused player blocks
