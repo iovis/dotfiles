@@ -27,6 +27,6 @@ mic=$(pactl --format=json list sources | jq -e '
 ') || fail 'Scarlett Solo Input 1 Mic is unavailable.'
 jq -e '.mute == false' <<<"$mic" >/dev/null || fail 'Unmute Scarlett Solo Input 1 Mic first.'
 
-XDG_VIDEOS_DIR="$HOME/Videos/Violin" \
+SCREENRECORD_REMEMBER_MIC=0 XDG_VIDEOS_DIR="$HOME/Videos/Violin" \
   screenrecord --camera "${cameras[0]}" --no-audio --mic-device "device:$(jq -r '.name' <<<"$mic")"
 screenrecord --status | jq -er '.file' >"$session"

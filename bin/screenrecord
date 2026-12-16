@@ -8,8 +8,9 @@ STATE_FILE="$RUNTIME_DIR/state.json"
 SOCKET="$RUNTIME_DIR/recorder.sock"
 LOG_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/screenrecord/last.log"
 ERROR_LOG_FILE="${LOG_FILE%/*}/last-error.log"
+LAST_MIC_FILE="${LOG_FILE%/*}/last-mic"
 TARGET='' MONITOR='' CAMERA_DEVICE='' CAMERA_INFO=''
-MIC_ENABLED=false MIC_DEVICE=default_input
+MIC_ENABLED=false MIC_DEVICE='' RESTORED_MIC=''
 AUDIO_ENABLED=true AUDIO_DEVICE=default_output WEBCAM_ENABLED=false
 CURSOR_ENABLED=true
 MODE='' SETTINGS_SET=false WAIT_PID='' WAIT_TOKEN='' HANDSHAKE=''
@@ -24,7 +25,8 @@ recording immediately. Desktop recordings use 60 fps. Camera-only recordings
 save an MKV with the selected audio. For the Opal C1, prefer 1440p at 30 fps
 and fall back to 1080p or 720p at 30 fps when needed.
 Closing the silent mpv preview stops and saves the camera recording.
-Settings apply to this invocation only.
+The microphone stays off by default. Enabling it reuses the last mic
+or the system default if unavailable. Other settings apply to this run only.
 
 Targets:
 EOF
@@ -304,6 +306,13 @@ launch_recording() {
   }
   init_runtime || return 1
   mkdir -p -- "${LOG_FILE%/*}" || return 1
+  # A temporary fallback must not replace the preferred device on reconnect.
+  if [[ $MIC_ENABLED == true && $MIC_DEVICE == device:* && $MIC_DEVICE == "$RESTORED_MIC" ]] &&
+    ! menu_audio_sources mic | cut -f1 | grep -Fx -- "$MIC_DEVICE" >/dev/null; then
+    notify-send 'Screen recording' 'Last microphone unavailable. Using the default microphone.' || true
+    MIC_DEVICE=default_input
+    export SCREENRECORD_REMEMBER_MIC=0
+  fi
   normalized_args
   local handshake result count
   local -a wait_args=()
@@ -371,6 +380,21 @@ audio_source() {
   default_input | default_output | device:*) printf '%s' "$1" ;;
   *) printf 'device:%s' "$1" ;;
   esac
+}
+
+restore_microphone() {
+  [[ -z $MIC_DEVICE ]] || return 0
+  MIC_DEVICE=default_input
+  if [[ -f $LAST_MIC_FILE ]] && IFS= read -r RESTORED_MIC <"$LAST_MIC_FILE" &&
+    [[ $RESTORED_MIC == device:?* && $RESTORED_MIC != *'|'* ]]; then
+    MIC_DEVICE=$RESTORED_MIC
+  fi
+}
+
+remember_microphone() {
+  [[ $MIC_ENABLED == true && ${SCREENRECORD_REMEMBER_MIC:-1} == 1 ]] || return 0
+  printf '%s\n' "$(audio_source "$MIC_DEVICE")" >"$LAST_MIC_FILE.tmp" &&
+    mv -- "$LAST_MIC_FILE.tmp" "$LAST_MIC_FILE"
 }
 
 camera_audio_source() {
@@ -628,7 +652,12 @@ record() {
       ready=true
       [[ -n $ready_pid ]] && wait "$ready_pid" 2>/dev/null || true
       ready_pid='' ready_token=''
-      if [[ $stopping == true ]]; then set_phase saving; else set_phase recording; fi
+      if [[ $stopping == true ]]; then
+        set_phase saving
+      else
+        remember_microphone
+        set_phase recording
+      fi
     fi
     # The tee muxer tolerates a broken preview pipe so FFmpeg can finalize the MKV.
     if [[ $TARGET == camera && $stopping == false ]] && ! kill -0 "$preview_pid" 2>/dev/null; then
@@ -951,6 +980,7 @@ main() {
     return "$result"
     ;;
   *)
+    restore_microphone
     if [[ -n $TARGET ]]; then
       launch_recording
     elif running; then
