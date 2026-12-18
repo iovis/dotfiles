@@ -53,7 +53,7 @@ set -ag status-right '#[fg=#e78284]#{?pane_synchronized, sync,}'
 set -ag status-right '#[fg=#e5c890]#{?refresh_active, refresh,}'
 
 # CPU
-set -ag status-right ' #{cpu_fg_color}#{cpu_percentage}#{cpu_icon}'
+set -ag status-right ' #(~/.config/tmux/plugins/cpu.sh)'
 
 # SSH session
 set -ag status-right '#[fg=#51576d]#{?#{SSH_CLIENT}, #(whoami)@#h,} '

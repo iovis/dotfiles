@@ -19,13 +19,5 @@ return {
         ["resurrect-strategy-nvim"] = "session",
       },
     },
-    {
-      url = "tmux-plugins/tmux-cpu",
-      opts = {
-        cpu_low_fg_color = "#[fg=#51576d]",
-        cpu_medium_fg_color = "#[fg=#e5c890]",
-        cpu_high_fg_color = "#[fg=#e78284]",
-      },
-    },
   },
 }
