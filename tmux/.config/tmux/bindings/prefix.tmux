@@ -47,7 +47,16 @@ bind -N "List keys" ? {
 
 ## Session management
 bind -N "Detach session" C-d detach-client
-bind -N "Kill session" X run tmux_kill_session
+
+# run -C expands #{session_id} before switching to the previous or next session.
+bind -N "Kill session" X run -C '
+  if -F "#{n:client_last_session}" {
+    switch-client -l
+  } {
+    switch-client -n
+  }
+  kill-session -t #{session_id}
+'
 
 bind -N "muxi picker" C-_ {
   run "muxi fzf"
