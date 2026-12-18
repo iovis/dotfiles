@@ -117,7 +117,10 @@ bind -N "Resize and redraw window" r {
   refresh-client
 }
 
-bind -N "Reset window" R {
+# Check every pane in the window, including unfocused floating panes.
+bind -N "Reset window" R if -F "#{P:#{?pane_floating_flag,1,}}" {
+  display "Can't reset a window with floating panes"
+} {
   kill-pane -a
   respawn-pane -k -c "#{pane_current_path}" "$SHELL"
 }
