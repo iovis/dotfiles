@@ -5,112 +5,15 @@ bind -N "flash.tmux" -n C-f if "$forward_keys" {
   run flash_tmux
 }
 
-bind -N "Search mode" f {
-  switch-client -T search
-  display -d 30000 " Search: [d]-Dates [f]-Floats [i]-IPs [l]-Flash [n]-Numbers [o]-Commits [p]-Paths [r]-RSpec [t]-Time [u]-URLs [,]-Prompts"
-}
-
-bind -N "flash.tmux" -T search l {
-  run flash_tmux
-}
-
-# Command Prompts
+bind -N "Search command prompts" -T copy-mode-vi C-, send ,
 bind -N "Search command prompts" -T copy-mode-vi , {
   send -X search-backward "(❯|❮)(.*[^[:space:]])?"
 }
 
-bind -N "Search command prompts" -T search , {
+bind -N "Search command prompts" -n C-, if "$forward_keys" {
+  send C-,
+} {
   copy-mode -e
   send ,
   send n
-}
-
-# Commit Hashes
-bind -N "Search commit hashes" -T copy-mode-vi O {
-  send -X search-backward "\b(I?[0-9a-f]{7,40}|[[:alnum:]]{52}|[0-9a-f]{64})\b"
-}
-
-bind -N "Search commit hashes" -T search o {
-  copy-mode -e
-  send O
-}
-
-# Dates
-bind -N "Search dates" -T copy-mode-vi D {
-  send -X search-backward "[[:digit:]]{4}-[[:digit:]]{1,2}-[[:digit:]]{1,2}"
-}
-
-bind -N "Search dates" -T search d {
-  copy-mode -e
-  send D
-}
-
-# Floating numbers
-bind -N "Search floating numbers" -T copy-mode-vi F {
-  send -X search-backward "[[:digit:]]+(\\.[[:digit:]]+)?"
-}
-
-bind -N "Search floating numbers" -T search f {
-  copy-mode -e
-  send F
-}
-
-# IPs
-bind -N "Search IPs" -T copy-mode-vi I {
-  send -X search-backward "[[:digit:]]{1,3}\\.[[:digit:]]{1,3}\\.[[:digit:]]{1,3}\\.[[:digit:]]{1,3}"
-}
-
-bind -N "Search IPs" -T search i {
-  copy-mode -e
-  send I
-}
-
-# Numbers
-bind -N "Search numbers" -T copy-mode-vi S {
-  send -X search-backward "\b[[:digit:]]+\b"
-}
-
-bind -N "Search numbers" -T search n {
-  copy-mode -e
-  send S
-}
-
-# Paths
-bind -N "Search paths" -T copy-mode-vi P {
-  send -X search-backward "\b(~/|/)?([-~a-zA-Z0-9_+-,.]+/[^[:space:]|:\"'`\$%&)>\]*)"
-}
-
-bind -N "Search paths" -T search p {
-  copy-mode -e
-  send P
-}
-
-# RSpec failed examples
-bind -N "Search RSpec examples" -T copy-mode-vi R {
-  send -X search-backward "(rspec|cucumber) [^:]+:[[:digit:]]+"
-}
-
-bind -N "Search RSpec examples" -T search r {
-  copy-mode -e
-  send R
-}
-
-# Time
-bind -N "Search time" -T copy-mode-vi T {
-  send -X search-backward "[[:digit:]]{1,2}:[[:digit:]]{1,2}(:[[:digit:]]{1,2}(\\.[[:digit:]]+)?)?"
-}
-
-bind -N "Search time" -T search t {
-  copy-mode -e
-  send T
-}
-
-# URLs
-bind -N "Search URLs" -T copy-mode-vi U {
-  send -X search-backward "(https?://|git@|git://|ssh://|ftp://|file:///)[[:alnum:]?=%/_.:,;~@!#$&()*+-]*"
-}
-
-bind -N "Search URLs" -T search u {
-  copy-mode -e
-  send U
 }
