@@ -3,6 +3,7 @@ set -g prefix C-Space
 unbind Space
 
 # Pass-through
+bind C-Space send-prefix  # Send c-space when double tapping (like sending prefix to nested tmux)
 bind C-l send 'C-l'
 
 ## Quick settings
