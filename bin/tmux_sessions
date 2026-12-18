@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-tmux_sessions='tmux ls -F "  #{session_name}"'
+session_format=$'#{session_id}\t  #{session_name}'
 
 fzf_command() {
   # using `reload:cmd` instead of `reload(cmd)` because otherwise fzf fails to
@@ -17,32 +17,42 @@ fzf_command() {
     --ghost="Tmux sessions" \
     --reverse \
     --no-input \
-    --accept-nth=2 \
+    --delimiter='\t' \
+    --with-nth=2.. \
+    --accept-nth=1 \
     --bind=space,enter:accept \
-    --bind=alt-enter,alt-c:print-query \
+    --bind="alt-enter,alt-c:become(printf 'new:%s' {q})" \
     --bind="j:down,k:up,q:abort" \
     --bind="p,alt-p:toggle-preview" \
     --bind="r,alt-r:change-preview-window(down|right)" \
-    --bind="d,x,ctrl-x:execute-silent(tmux kill-session -t '={2}:')+reload:$tmux_sessions" \
+    --bind="d,x,ctrl-x:execute-silent(tmux kill-session -t {1})+reload:tmux ls -F '$session_format'" \
     --bind="i,/:show-input+unbind(j,k,q,d,x,p,r,i,/,space)" \
-    --bind="focus:transform-preview-label:echo '  {1..2}  '" \
-    --preview="tmux if -F -t '={2}:' '#{pane_modal_flag}' \
-      'capture-pane -ep -t \"={2}:.{last}\"' \
-      'capture-pane -ep -t \"={2}:\"'" \
+    --bind="focus:transform-preview-label:printf '  %s  ' {2..}" \
+    --preview="tmux if -F -t {1}: '#{pane_modal_flag}' \
+      'capture-pane -ep -t \"{r1}:.{last}\"' \
+      'capture-pane -ep -t \"{r1}:\"'" \
     --preview-window="right,75%" \
     --exit-0 \
     --query="${*:-}" || true
 }
 
-session_name=$(eval "$tmux_sessions" | fzf_command "$@")
+selection=$(tmux ls -F "$session_format" | fzf_command "$@")
 
 # Cancelled command
-if [[ -z "$session_name" ]]; then
+if [[ -z $selection || $selection == new: ]]; then
   exit 0
 fi
 
-# Escape special tmux characters (if creating a new session)
-session_name=$(echo "$session_name" | tr '=:' '_')
-session_target="=$session_name:"
+# Only explicit creation can resolve a name. A stale ID must never create a session.
+if [[ $selection == new:* ]]; then
+  session_name=${selection#new:}
+  session_name=${session_name//[=:]/_}
+  session_id=$(tmux display-message -p -t "=$session_name:" '#{session_id}')
+  if [[ -z $session_id ]]; then
+    session_id=$(tmux new-session -dP -F '#{session_id}' -s "$session_name")
+  fi
+else
+  session_id=$selection
+fi
 
-tmux has-session -t "$session_target" >/dev/null 2>&1 || tmux new-session -d -s "$session_name" && tmux switch-client -t "$session_target"
+tmux switch-client -t "$session_id"
