@@ -7,8 +7,8 @@ bind C-Space send-prefix  # Send c-space when double tapping (like sending prefi
 bind C-l send 'C-l'
 
 ## Quick settings
-bind -N "Toggle status line" z set -sg status
-bind -N "Toggle status position" T set -sg status-position
+bind -N "Toggle status line" z set -g status
+bind -N "Toggle status position" T set -g status-position
 
 bind -N "Set session path to current pane's" b {
   attach -c "#{pane_current_path}"
