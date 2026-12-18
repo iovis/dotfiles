@@ -16,9 +16,8 @@ bind -N "Set session path to current pane's" b {
 }
 
 bind -N "Set session name and path to current pane's" i {
-  attach -c "#{pane_current_path}"
-  display "changed path to #{pane_current_path}"
-  run tmux_set_session_name
+  # Keep these on one line so a failed rename skips the directory change.
+  rename-session "#{b:pane_current_path}" ; attach -c "#{pane_current_path}" ; display "changed path to #{pane_current_path}"
 }
 
 bind -N "Toggle synchronize panes" C-s {
