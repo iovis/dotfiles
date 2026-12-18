@@ -31,9 +31,9 @@ set -gu update-environment
 set -ag update-environment TERM
 set -ag update-environment TERM_PROGRAM
 
-# Terminal features
+# Preserve true color and extended keys when SSH falls back to xterm-256color.
 set -su terminal-features
-set -as terminal-features "xterm*:256:extkeys:hyperlinks:overline:margins:mouse:osc7:progressbar:rectfill:RGB:strikethrough:sync:usstyle"
+set -as terminal-features "xterm-256color:RGB:extkeys"
 
 # Center floating panes by default (excluding flash_tmux)
 # set-hook -g pane-created {
