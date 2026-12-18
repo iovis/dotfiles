@@ -7,7 +7,7 @@ bind -N "flash.tmux" -n C-f if "$forward_keys" {
 
 bind -N "Search mode" f {
   switch-client -T search
-  display -d 30000 " Search: [d]-Dates [f]-Floats [i]-IPs [j]-JIRA [l]-Flash [n]-Numbers [o]-Commits [p]-Paths [r]-RSpec [t]-Time [u]-URLs [,]-Prompts"
+  display -d 30000 " Search: [d]-Dates [f]-Floats [i]-IPs [l]-Flash [n]-Numbers [o]-Commits [p]-Paths [r]-RSpec [t]-Time [u]-URLs [,]-Prompts"
 }
 
 bind -N "flash.tmux" -T search l {
@@ -63,16 +63,6 @@ bind -N "Search IPs" -T copy-mode-vi I {
 bind -N "Search IPs" -T search i {
   copy-mode -e
   send I
-}
-
-# JIRA tickets
-bind -N "Search JIRA tickets" -T copy-mode-vi J {
-  send -X search-backward "[[:alpha:]]+-[[:digit:]]+"
-}
-
-bind -N "Search JIRA tickets" -T search j {
-  copy-mode -e
-  send J
 }
 
 # Numbers
