@@ -20,13 +20,6 @@ return {
       },
     },
     {
-      url = "tmux-plugins/tmux-continuum",
-      opts = {
-        ["continuum-restore"] = "on",
-        ["continuum-save-interval"] = "2",
-      },
-    },
-    {
       url = "tmux-plugins/tmux-cpu",
       opts = {
         cpu_low_fg_color = "#[fg=#51576d]",
