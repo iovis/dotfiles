@@ -7,7 +7,7 @@ bind -N "Open btop" -T command b {
 }
 
 bind -N "Open neovim with current pane contents" -T command v {
-  run -b tmux-capture
+  run -C 'new-window -n capture:#{window_index}.#{pane_index} "tmux capture-pane -t #{pane_id} -Jp -S- | nvim + -"'
 }
 
 bind -N "Open lazygit" -T command g {
