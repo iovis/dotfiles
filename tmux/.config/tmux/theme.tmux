@@ -56,7 +56,7 @@ set -ag status-right '#[fg=#e5c890]#{?refresh_active, refresh,}'
 set -ag status-right ' #(~/.config/tmux/plugins/cpu.sh)'
 
 # SSH session
-set -ag status-right '#[fg=#51576d]#{?#{SSH_CLIENT}, #(whoami)@#h,} '
+set -ag status-right '#[fg=#51576d]#{?#{SSH_CONNECTION}, #{client_user}@#h,} '
 
 ## Window
 set -g status-justify absolute-centre # Center window list
