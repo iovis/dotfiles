@@ -92,8 +92,7 @@ bind -N "Promote pane to session" s {
 }
 
 bind -N "Reset session" q {
-  new-window
-  kill-window -a
+  new-window ; kill-window -a
 }
 
 ## Window management
