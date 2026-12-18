@@ -28,11 +28,11 @@ bind -N "Open numbat" -T command n {
 }
 
 bind -N "Run just open" -T command o {
-  run -b "just open || gh repo view --web"
+  run -b -c "#{pane_current_path}" "just open || gh repo view --web"
 }
 
 bind -N "Browse PRs for current branch" -T command p {
-  run -b "gh pr view --web"
+  run -b -c "#{pane_current_path}" "gh pr view --web"
 }
 
 bind -N "Reload tmux" -T command r {
@@ -45,7 +45,7 @@ bind -N "Open Notes" -T command u {
 }
 
 bind -N "Open yazi" -T command y {
-  new-window -Sn yazi yazi
+  new-window -S -c "#{pane_current_path}" -n yazi yazi
 }
 
 bind -N "Tmux customization mode" -T command z {
@@ -53,10 +53,10 @@ bind -N "Tmux customization mode" -T command z {
 }
 
 ## Justfile
-%hidden just_available="just --summary >/dev/null 2>&1"
+%hidden just_available="cd #{q:pane_current_path} && just --summary >/dev/null 2>&1"
 
 bind -N "Run just picker" -T command j {
-  if "cd #{q:pane_current_path} && $just_available" {
+  if $just_available {
     new-pane -A -x 50% -y 60% -c "#{pane_current_path}" just_picker
     move-pane -P centre
   } {
@@ -66,7 +66,7 @@ bind -N "Run just picker" -T command j {
 
 bind -N "Run just console" -T command c {
   if $just_available {
-    new-window -Sn console "just console || tmux display-message 'just console failed'"
+    new-window -S -c "#{pane_current_path}" -n console "just console || tmux display-message 'just console failed'"
   } {
     display-message "No usable justfile!"
   }
@@ -74,7 +74,7 @@ bind -N "Run just console" -T command c {
 
 bind -N "Run just db" -T command d {
   if $just_available {
-    new-window -Sn db "just db || tmux display-message 'just db failed'"
+    new-window -S -c "#{pane_current_path}" -n db "just db || tmux display-message 'just db failed'"
   } {
     display-message "No usable justfile!"
   }
@@ -82,7 +82,7 @@ bind -N "Run just db" -T command d {
 
 bind -N "Run just dev" -T command s {
   if $just_available {
-    new-window -Sn dev "just dev || tmux display-message 'just dev failed'"
+    new-window -S -c "#{pane_current_path}" -n dev "just dev || tmux display-message 'just dev failed'"
   } {
     display-message "No usable justfile!"
   }
@@ -90,7 +90,7 @@ bind -N "Run just dev" -T command s {
 
 bind -N "Run just test" -T command t {
   if $just_available {
-    new-window -n test -d "just test || tmux display-message 'just test failed'"
+    new-window -d -c "#{pane_current_path}" -n test "just test || tmux display-message 'just test failed'"
   } {
     display-message "No usable justfile!"
   }
