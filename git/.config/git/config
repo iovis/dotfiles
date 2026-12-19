@@ -5,7 +5,7 @@
   excluded = ls-files --ignored --others --exclude-from=.git/info/exclude
   files-changed = diff --name-only --merge-base origin/HEAD
   ignored = !git status -s --ignored | rg '^!!\\s*' -r '' | sort
-  publish = !git push -u origin $(git branch-name)
+  publish = push -u origin HEAD
   stat = diff --stat --merge-base origin/HEAD
   unpublish = !git push origin :$(git branch-name)
 [branch]
