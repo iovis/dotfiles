@@ -164,6 +164,8 @@ bind -N "Vertical pane" C-v {
   split-window -h -c "#{pane_current_path}"
 }
 
+bind -N "Maximize pane" C-Enter resize-pane -x 66% -y 66%
+
 bind -r -N "Resize panes equally" = {
   select-layout -E
 }
