@@ -57,7 +57,6 @@
 [rebase]
   autoSquash = true
   autoStash = true
-  updateRefs = true
 [submodule]
   recurse = true
 [tag]
