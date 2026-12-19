@@ -4,7 +4,7 @@ copy-on-select = clipboard
 cursor-style-blink = false
 mouse-hide-while-typing = true
 mouse-scroll-multiplier = precision:1,discrete:2
-shell-integration-features = cursor,no-sudo,title,ssh-env,no-ssh-terminfo,path
+shell-integration-features = ssh-env,no-ssh-terminfo
 
 window-padding-balance = true
 window-padding-x = 8
