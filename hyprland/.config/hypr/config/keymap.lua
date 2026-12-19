@@ -298,7 +298,6 @@ local workspace_bootstrap_apps = {
 }
 
 for _, app in ipairs(workspace_bootstrap_apps) do
-  app.pending = false
   app.rule = hl.window_rule({
     enabled = false,
     name = ("workspace-bootstrap-%s"):format(app.workspace),
@@ -315,15 +314,13 @@ local function start_workspace_bootstrap_timeout(app)
   end
 
   app.timeout = hl.timer(function()
-    app.pending = false
     app.rule:set_enabled(false)
   end, { timeout = 15000, type = "oneshot" })
 end
 
 hl.on("window.open", function(window)
   for _, app in ipairs(workspace_bootstrap_apps) do
-    if app.pending and window.initial_class == app.class then
-      app.pending = false
+    if app.rule:is_enabled() and window.initial_class == app.class then
       app.rule:set_enabled(false)
       if app.timeout ~= nil then
         app.timeout:set_enabled(false)
@@ -343,8 +340,7 @@ end)
 
 hl.bind(S(C(G("k"))), function()
   for _, app in ipairs(workspace_bootstrap_apps) do
-    if not app.pending and #hl.get_windows({ class = app.class }) == 0 then
-      app.pending = true
+    if not app.rule:is_enabled() and #hl.get_windows({ class = app.class }) == 0 then
       app.rule:set_enabled(true)
       start_workspace_bootstrap_timeout(app)
       hl.exec_cmd(app.command)
