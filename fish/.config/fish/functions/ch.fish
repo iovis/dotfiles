@@ -6,6 +6,6 @@ function ch
 
     if command -q checkupdates
         header $(green pacman) outdated
-        checkupdates || true
+        checkupdates || test $status -eq 2
     end
 end
