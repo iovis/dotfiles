@@ -36,8 +36,8 @@ bind -N "Browse PRs for current branch" -T command p {
 }
 
 bind -N "Reload tmux" -T command r {
-  source "$XDG_CONFIG_HOME/tmux/tmux.conf"
-  display "Tmux reloaded!"
+  display "Reloading tmux..."
+  source ~/.config/tmux/tmux.conf
 }
 
 bind -N "Open Notes" -T command u {
