@@ -5,7 +5,7 @@ search_roots=("$HOME")
 case "$(uname -s)" in
 Darwin)
   open_action='open {+}'
-  terminal_action='open -na Ghostty.app --args --working-directory={}'
+  terminal_action='open -na Ghostty.app --args'
   file_manager_action='open -R {}'
   localsend_action='open -a LocalSend {+}'
   media_action='open -a IINA {+}'
@@ -14,7 +14,7 @@ Darwin)
 Linux)
   [[ -d /run/media ]] && search_roots+=(/run/media)
   open_action='setsid -f xdg-open {}'
-  terminal_action='setsid -f ghostty --working-directory={}'
+  terminal_action='setsid -f ghostty'
   file_manager_action='setsid -f nautilus {+}'
   localsend_action='setsid -f localsend {+}'
   media_action='setsid -f mpv --autocreate-playlist=filter --shuffle --loop-playlist=inf {+}'
@@ -25,6 +25,9 @@ Linux)
   exit 1
   ;;
 esac
+
+# shellcheck disable=SC2016 # Run this after fzf expands {}.
+terminal_action+=' --working-directory="$(test -d {} && printf %s {} || dirname {})"'
 
 fd_common=(fd --exclude node_modules --exclude public --exclude src --exclude target --exclude Library --exclude Applications)
 fd_folders=("${fd_common[@]}" --type d --max-depth 4 . "${search_roots[@]}")
