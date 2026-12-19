@@ -115,15 +115,11 @@
   },
   "disk": {
     "format": "  {percentage_used}% ",
-    "interval": 30,
     "states": {
       "critical": 90
     },
     "on-click": "uwsm-app -- baobab",
     "on-click-right": "uwsm-app -- gnome-disks",
-    "paths": [
-      "/"
-    ],
     "tooltip-format": "{specific_used:0.2f}/{specific_total:0.2f} GB",
     "unit": "GB"
   },
