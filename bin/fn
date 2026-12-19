@@ -7,6 +7,7 @@ Darwin)
   open_action='open {+}'
   terminal_action='open -na Ghostty.app --args --working-directory={}'
   file_manager_action='open -R {}'
+  localsend_action='open -a LocalSend {+}'
   media_action='open -a IINA {+}'
   copy_action="printf '%s\\n' {+} | pbcopy && osascript -e 'display notification \"Copied path to clipboard\" with title \"fn\"'"
   ;;
@@ -15,6 +16,7 @@ Linux)
   open_action='setsid -f xdg-open {}'
   terminal_action='setsid -f ghostty --working-directory={}'
   file_manager_action='setsid -f nautilus {+}'
+  localsend_action='setsid -f localsend {+}'
   media_action='setsid -f mpv --autocreate-playlist=filter --shuffle --loop-playlist=inf {+}'
   copy_action='wl-copy {+} && notify-send --icon edit-paste "Copied path to clipboard"'
   ;;
@@ -55,7 +57,7 @@ INITIAL_QUERY="${*:-}"
   --bind="alt-e:execute(nvim {+})" \
   --bind="alt-y:become(yazi {+})" \
   --bind="alt-o:execute-silent($file_manager_action)+abort" \
-  --bind="alt-l:execute-silent($terminal_action)+abort" \
+  --bind="alt-l:execute-silent($localsend_action)+abort" \
   --bind="alt-m:execute-silent($media_action)+abort" \
   --bind="ctrl-o:execute-silent($copy_action)+abort" \
   --bind=ctrl-n:page-down,ctrl-p:page-up \
