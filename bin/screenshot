@@ -1,9 +1,18 @@
 #!/usr/bin/env bash
 
+mode=${1:-region}
+if [[ $mode == region ]]; then
+  region=$(slurp -d) || exit 0
+  [[ -n $region ]] || exit 0
+  capture=(grim -g "$region" -)
+else
+  # `hyprshot --freeze` to freeze the image for the screenshot
+  capture=(hyprshot -m "$mode" -m active --raw)
+fi
+
 mkdir -p "$HOME/Pictures/Screenshots"
 
-# `hyprshot --freeze` to freeze the image for the screenshot
-hyprshot -m "${1:-region}" -m active --raw |
+"${capture[@]}" |
   satty --filename - \
     --output-filename "$HOME/Pictures/Screenshots/screenshot-%Y-%m-%d_%H-%M-%S.png" \
     --early-exit \
