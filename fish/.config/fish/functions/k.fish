@@ -4,5 +4,5 @@ function k --wraps=command
         set argv (string escape -- $argv | string join ' ')
     end
 
-    tmux new-pane -x 60% -y 60% -c "#{pane_current_path}" $argv \; move-pane -P centre
+    tmux new-pane -A -x 60% -y 60% -c "#{pane_current_path}" $argv \; move-pane -P centre
 end
