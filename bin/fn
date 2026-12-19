@@ -18,7 +18,7 @@ Linux)
   file_manager_action='setsid -f nautilus {+}'
   localsend_action='setsid -f localsend {+}'
   media_action='setsid -f mpv --autocreate-playlist=filter --shuffle --loop-playlist=inf {+}'
-  copy_action='wl-copy {+} && notify-send --icon edit-paste "Copied path to clipboard"'
+  copy_action="printf '%s\\n' {+} | wl-copy -n && notify-send --icon edit-paste 'Copied path to clipboard'"
   ;;
 *)
   echo "Unsupported operating system: $(uname -s)" >&2
