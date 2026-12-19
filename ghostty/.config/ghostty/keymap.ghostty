@@ -40,8 +40,6 @@ keybind = ctrl+shift+n=new_window
 keybind = super+n=new_window
 keybind = ctrl+shift+q=quit
 keybind = super+q=quit
-keybind = ctrl+shift+page_up=jump_to_prompt:-1
-keybind = ctrl+shift+page_down=jump_to_prompt:1
 keybind = ctrl+shift+f=start_search
 keybind = super+f=start_search
 keybind = performable:escape=end_search
