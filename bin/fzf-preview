@@ -24,9 +24,15 @@ fi
 
 mime_type=$(file --brief --dereference --mime -- "$file")
 
-can_preview_images=0
-if [[ -n $KITTY_WINDOW_ID || -n $GHOSTTY_RESOURCES_DIR ]] && command -v kitten >/dev/null; then
-  can_preview_images=1
+if [[ ! $mime_type =~ ^(image|video)/ ]]; then
+  if [[ $mime_type =~ =binary ]]; then
+    exec file -- "$file"
+  fi
+  exec bat --style="${BAT_STYLE:-numbers}" --color=always --pager=never --highlight-line="$center" -- "$file"
+fi
+
+if [[ -z $KITTY_WINDOW_ID && -z $GHOSTTY_RESOURCES_DIR ]] || ! command -v kitten >/dev/null; then
+  exec file -- "$file"
 fi
 
 dim=${FZF_PREVIEW_COLUMNS}x${FZF_PREVIEW_LINES}
@@ -39,21 +45,9 @@ elif ! [[ $KITTY_WINDOW_ID ]] && ((FZF_PREVIEW_TOP + FZF_PREVIEW_LINES == $(stty
   dim=${FZF_PREVIEW_COLUMNS}x$((FZF_PREVIEW_LINES - 1))
 fi
 
-if [[ $mime_type =~ image/ ]]; then
-  if ((can_preview_images)); then
-    kitten icat --transfer-mode=memory --unicode-placeholder --stdin=no --place="$dim@0x0" "$file"
-  else
-    file -- "$file"
-  fi
-elif [[ $mime_type =~ video/ ]]; then
-  if ((can_preview_images)); then
-    ffmpegthumbnailer -i "$file" -o - -s 960 -t 50 -c png 2>/dev/null |
-      kitten icat --transfer-mode=memory --unicode-placeholder --stdin=yes --place="$dim@0x0"
-  else
-    file -- "$file"
-  fi
-elif [[ $mime_type =~ =binary ]]; then
-  file -- "$file"
+if [[ $mime_type == image/* ]]; then
+  exec kitten icat --transfer-mode=memory --unicode-placeholder --stdin=no --place="$dim@0x0" "$file"
 else
-  bat --style="${BAT_STYLE:-numbers}" --color=always --pager=never --highlight-line="$center" -- "$file"
+  ffmpegthumbnailer -i "$file" -o - -s 960 -t 50 -c png 2>/dev/null |
+    kitten icat --transfer-mode=memory --unicode-placeholder --stdin=yes --place="$dim@0x0"
 fi
