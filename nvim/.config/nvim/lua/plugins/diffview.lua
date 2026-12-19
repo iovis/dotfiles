@@ -18,8 +18,14 @@ return {
     end, { desc = "Diffview open" })
 
     vim.keymap.set("n", "<leader>dm", function()
-      toggle_diffview("DiffviewOpen master..HEAD")
-    end, { desc = "Diffview current with master" })
+      local branch = vim.fn.systemlist({ "git", "default-branch" })[1]
+      if vim.v.shell_error ~= 0 or not branch then
+        vim.notify("Could not determine the default branch", vim.log.levels.WARN)
+        return
+      end
+
+      toggle_diffview("DiffviewOpen refs/heads/" .. branch .. "..HEAD")
+    end, { desc = "Diffview current with default branch" })
 
     vim.keymap.set("n", "<leader>dh", function()
       toggle_diffview("DiffviewFileHistory %")
