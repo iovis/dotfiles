@@ -32,7 +32,8 @@
     "tooltip-format-disabled": "Bluetooth Disabled",
     "tooltip-format-connected": "Device: {device_alias}\nMAC: {device_address}",
     "tooltip-format-connected-battery": "Device: {device_alias}\nMAC: {device_address}\nBattery: {device_battery_percentage}%",
-    "on-click": "hyprctl dispatch 'require(\"config.widgets\").toggle(\"bluetui\")'"
+    "on-click": "hyprctl dispatch 'require(\"config.widgets\").toggle(\"bluetui\")'",
+    "on-click-right": "XDG_CURRENT_DESKTOP=GNOME uwsm-app -- gnome-control-center bluetooth"
   },
   "clock": {
     "format": "{:%H:%M}",

@@ -14,4 +14,7 @@ hl.on("hyprland.start", function()
 
   -- GNOME housekeeping (nautilus)
   hl.exec_cmd("uwsm-app -- /usr/lib/gsd-housekeeping")
+
+  -- GNOME Bluetooth settings
+  hl.exec_cmd("uwsm-app -- /usr/lib/gsd-rfkill")
 end)
