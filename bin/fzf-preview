@@ -1,22 +1,11 @@
 #!/usr/bin/env bash
 
 if [[ $# -ne 1 ]]; then
-  >&2 echo "usage: $0 FILENAME[:LINENO][:IGNORED]"
+  >&2 echo "usage: $0 PATH"
   exit 1
 fi
 
 file=${1/#\~\//$HOME/}
-
-center=0
-if [[ ! -r $file ]]; then
-  if [[ $file =~ ^(.+):([0-9]+)\ *$ ]] && [[ -r ${BASH_REMATCH[1]} ]]; then
-    file=${BASH_REMATCH[1]}
-    center=${BASH_REMATCH[2]}
-  elif [[ $file =~ ^(.+):([0-9]+):[0-9]+\ *$ ]] && [[ -r ${BASH_REMATCH[1]} ]]; then
-    file=${BASH_REMATCH[1]}
-    center=${BASH_REMATCH[2]}
-  fi
-fi
 
 if [[ -d $file ]]; then
   exec eza --color=always --icons=always -1a --group-directories-first -- "$file"
@@ -28,7 +17,7 @@ if [[ ! $mime_type =~ ^(image|video)/ ]]; then
   if [[ $mime_type =~ =binary ]]; then
     exec file -- "$file"
   fi
-  exec bat --style="${BAT_STYLE:-numbers}" --color=always --pager=never --highlight-line="$center" -- "$file"
+  exec bat --style="${BAT_STYLE:-numbers}" --color=always --pager=never -- "$file"
 fi
 
 if [[ -z $KITTY_WINDOW_ID && -z $GHOSTTY_RESOURCES_DIR ]] || ! command -v kitten >/dev/null; then
