@@ -90,7 +90,7 @@ hl.bind(G("i"), toggle_widget("wiremix"))
 hl.bind(C(G("i")), hl.dsp.exec_cmd("hypridle_toggle"))
 hl.bind(G("o"), toggle_widget("fn"))
 hl.bind(C(G("o")), focus_or_launch("class:md.obsidian.Obsidian", "uwsm-app -- obsidian"))
-hl.bind(G("p"), focus_or_launch("class:1Password", "1password"))
+hl.bind(G("p"), focus_or_launch("class:com.onepassword.OnePassword", "1password"))
 hl.bind(C(G("p")), hl.dsp.exec_cmd("hyprpicker --autocopy"))
 
 hl.bind(G("space"), hl.dsp.exec_cmd("vicinae toggle"))
