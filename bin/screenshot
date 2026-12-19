@@ -3,7 +3,7 @@
 mkdir -p "$HOME/Pictures/Screenshots"
 
 # `hyprshot --freeze` to freeze the image for the screenshot
-pkill slurp || hyprshot -m "${1:-region}" -m active --raw |
+hyprshot -m "${1:-region}" -m active --raw |
   satty --filename - \
     --output-filename "$HOME/Pictures/Screenshots/screenshot-%Y-%m-%d_%H-%M-%S.png" \
     --early-exit \
