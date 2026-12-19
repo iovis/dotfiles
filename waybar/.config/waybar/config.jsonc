@@ -33,7 +33,7 @@
     "tooltip-format-disabled": "Bluetooth Disabled",
     "tooltip-format-connected": "Device: {device_alias}\nMAC: {device_address}",
     "tooltip-format-connected-battery": "Device: {device_alias}\nMAC: {device_address}\nBattery: {device_battery_percentage}%",
-    "on-click": "hyprclose class:widget.bluetui || kitty --class=widget.bluetui -e bluetui"
+    "on-click": "hyprctl dispatch 'require(\"config.widgets\").toggle(\"bluetui\")'"
   },
   "clock": {
     "format": "{:%H:%M}",
@@ -59,7 +59,7 @@
   "cpu": {
     "format": "  {usage}% ",
     "tooltip": false,
-    "on-click": "hyprclose class:widget.btop || kitty --class=widget.btop -e btop",
+    "on-click": "hyprctl dispatch 'require(\"config.widgets\").toggle(\"btop\")'",
     "on-click-right": "uwsm-app -- gnome-system-monitor"
   },
   "custom/arch": {
@@ -161,7 +161,7 @@
   },
   "memory": {
     "format": "󰾆 {percentage}%",
-    "on-click": "hyprclose class:widget.btop || kitty --class=widget.btop -e htop --sort-key=PERCENT_MEM",
+    "on-click": "hyprctl dispatch 'require(\"config.widgets\").toggle(\"htop --sort-key=PERCENT_MEM\", { class = \"btop\" })'",
     "on-click-right": "uwsm-app -- gnome-system-monitor"
   },
   "network": {
@@ -182,7 +182,7 @@
     "tooltip-format-disconnected": "Disconnected",
     "tooltip-format-disabled": "Wi-Fi disabled",
     "interval": 3,
-    "on-click": "hyprclose class:widget.impala || kitty --class=widget.impala -e impala",
+    "on-click": "hyprctl dispatch 'require(\"config.widgets\").toggle(\"impala\")'",
     "on-click-right": "XDG_CURRENT_DESKTOP=GNOME uwsm-app -- gnome-control-center"
   },
   "pulseaudio": {
@@ -200,7 +200,7 @@
         ""
       ]
     },
-    "on-click": "hyprclose class:widget.wiremix || kitty --class=widget.wiremix -e wiremix",
+    "on-click": "hyprctl dispatch 'require(\"config.widgets\").toggle(\"wiremix\")'",
     "on-click-right": "uwsm-app -- pavucontrol"
   },
   "tray": {

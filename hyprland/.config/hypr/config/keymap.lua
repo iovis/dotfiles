@@ -1,6 +1,8 @@
 -- See https://wiki.hypr.land/Configuring/Basics/Binds/
 -- NOTE: use `wev` to see key names
 
+local toggle_widget = require("config.widgets").toggle
+
 local function G(key)
   return ("SUPER + %s"):format(key)
 end
@@ -24,21 +26,6 @@ local function focus_or_launch(selector, command)
       hl.dispatch(hl.dsp.focus({ window = window }))
     else
       hl.exec_cmd(command)
-    end
-  end
-end
-
-local function toggle_widget(command, opts)
-  local class = (opts and opts.class) or command
-  local selector = ("class:^widget\\.%s$"):format(class)
-  local launch = ("kitty --class=widget.%s -e %s"):format(class, command)
-
-  return function()
-    local window = hl.get_window(selector)
-    if window then
-      hl.dispatch(hl.dsp.window.close({ window = window }))
-    else
-      hl.exec_cmd(launch)
     end
   end
 end
@@ -107,7 +94,7 @@ local screenrecord = [[
   if screenrecord --status >/dev/null; then
     screenrecord --stop
   else
-    hyprclose class:widget.screenrecord || kitty --class=widget.screenrecord -e screenrecord
+    hyprctl dispatch 'require("config.widgets").toggle("screenrecord")'
   fi
 ]]
 hl.bind(S(G("3")), hl.dsp.exec_cmd("screenshot output"))
