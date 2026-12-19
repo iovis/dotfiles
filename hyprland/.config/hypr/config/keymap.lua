@@ -17,9 +17,23 @@ local function A(key)
   return ("ALT + %s"):format(key)
 end
 
+local function toggle_widget(command, opts)
+  local class = (opts and opts.class) or command
+  local selector = ("class:^widget\\.%s$"):format(class)
+  local launch = ("kitty --class=widget.%s -e %s"):format(class, command)
+
+  return function()
+    local window = hl.get_window(selector)
+    if window then
+      hl.dispatch(hl.dsp.window.close({ window = window }))
+    else
+      hl.exec_cmd(launch)
+    end
+  end
+end
+
 ---- Power management
-local powermenu = "hyprclose class:widget.powermenu || kitty --class=widget.powermenu -e powermenu"
-hl.bind(G("backspace"), hl.dsp.exec_cmd(powermenu))
+hl.bind(G("backspace"), toggle_widget("powermenu"))
 
 hl.bind(C(G("backspace")), function()
   -- Setting DPMS directly from a keybind can cause undefined behavior,
@@ -34,12 +48,12 @@ end)
 local restart_waybar =
   "systemctl --user is-active --quiet waybar.service && systemctl --user stop waybar.service || systemctl --user start waybar.service"
 
-hl.bind(G("w"), hl.dsp.exec_cmd("hyprclose class:widget.impala || kitty --class=widget.impala -e impala"))
+hl.bind(G("w"), toggle_widget("impala"))
 hl.bind(C(G("w")), hl.dsp.exec_cmd(restart_waybar))
 hl.bind(G("e"), hl.dsp.exec_cmd("hyprfocus class:aerc || kitty --class=aerc -e aerc-terminal"))
-hl.bind(C(G("e")), hl.dsp.exec_cmd("hyprclose class:widget.aerc || kitty --class=widget.aerc -e aerc-terminal -I"))
-hl.bind(G("t"), hl.dsp.exec_cmd("hyprclose class:widget.btop || kitty --class=widget.btop -e btop"))
-hl.bind(C(G("t")), hl.dsp.exec_cmd("hyprclose class:widget.btop || kitty --class=widget.btop -e htop -s PERCENT_CPU"))
+hl.bind(C(G("e")), toggle_widget("aerc-terminal -I", { class = "aerc" }))
+hl.bind(G("t"), toggle_widget("btop"))
+hl.bind(C(G("t")), toggle_widget("htop -s PERCENT_CPU", { class = "btop" }))
 
 hl.bind(G("a"), hl.dsp.exec_cmd("hyprfocus class:org.gnome.Nautilus || uwsm-app -- nautilus"))
 hl.bind(S(G("a")), hl.dsp.exec_cmd("uwsm-app -- nautilus --new-window"))
@@ -56,14 +70,14 @@ hl.bind(C(G("g")), hl.dsp.exec_cmd("uwsm-app -- chromium --incognito"))
 hl.bind(G("x"), hl.dsp.exec_cmd("hyprfocus class:org.localsend.localsend_app || localsend"))
 hl.bind(G("c"), hl.dsp.exec_cmd("hyprfocus class:org.gnome.Calendar || uwsm-app -- gnome-calendar"))
 hl.bind(C(G("c")), hl.dsp.exec_cmd("uwsm-app -- ghostty --class=widget.ghostty -e opencode ~/.dotfiles/"))
-hl.bind(G("b"), hl.dsp.exec_cmd("hyprclose class:widget.bluetui || kitty --class=widget.bluetui -e bluetui"))
+hl.bind(G("b"), toggle_widget("bluetui"))
 hl.bind(G("v"), hl.dsp.exec_cmd("vicinae_toggle deeplink vicinae://launch/clipboard/history"))
 
-hl.bind(C(G("y")), hl.dsp.exec_cmd("hyprclose class:widget.btop || kitty --class=widget.btop -e yazi"))
-hl.bind(G("u"), hl.dsp.exec_cmd("hyprclose class:widget.calc || kitty --class=widget.calc -e calc"))
-hl.bind(G("i"), hl.dsp.exec_cmd("hyprclose class:widget.wiremix || kitty --class=widget.wiremix -e wiremix"))
+hl.bind(C(G("y")), toggle_widget("yazi", { class = "btop" }))
+hl.bind(G("u"), toggle_widget("calc"))
+hl.bind(G("i"), toggle_widget("wiremix"))
 hl.bind(C(G("i")), hl.dsp.exec_cmd("hypridle_toggle"))
-hl.bind(G("o"), hl.dsp.exec_cmd("hyprclose class:widget.fn || kitty --class=widget.fn -e fn"))
+hl.bind(G("o"), toggle_widget("fn"))
 hl.bind(C(G("o")), hl.dsp.exec_cmd("hyprfocus class:md.obsidian.Obsidian || uwsm-app -- obsidian"))
 hl.bind(G("p"), hl.dsp.exec_cmd("hyprfocus class:1Password || 1password"))
 hl.bind(C(G("p")), hl.dsp.exec_cmd("hyprpicker --autocopy"))
@@ -72,7 +86,7 @@ hl.bind(G("space"), hl.dsp.exec_cmd("vicinae toggle"))
 hl.bind(C(S("space")), hl.dsp.exec_cmd("vicinae_toggle deeplink vicinae://launch/core/search-emojis"))
 
 hl.bind(G("n"), hl.dsp.exec_cmd("swaync-client --toggle-panel --skip-wait"))
-hl.bind(C(G("n")), hl.dsp.exec_cmd("hyprclose class:widget.nortui || kitty --class=widget.nortui -e nortui"))
+hl.bind(C(G("n")), toggle_widget("nortui"))
 hl.bind(S(G("n")), hl.dsp.exec_cmd("swaync-client --toggle-dnd --skip-wait"))
 hl.bind(G("semicolon"), hl.dsp.exec_cmd("swaync-client --close-panel --close-all --skip-wait"))
 hl.bind(S(G("backslash")), hl.dsp.exec_cmd("1password --quick-access"))
