@@ -55,8 +55,8 @@ end
 
 fish_config theme choose "Catppuccin Mocha"
 
-if test (uname) = Darwin
-    ulimit --soft -n 2048
+if test -x /usr/bin/sw_vers
+    ulimit --soft -n 4096
 end
 
 source $FDOTDIR/abbrs.fish
