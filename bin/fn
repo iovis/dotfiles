@@ -29,7 +29,7 @@ esac
 # shellcheck disable=SC2016 # Run this after fzf expands {}.
 terminal_action+=' --working-directory="$(test -d {} && printf %s {} || dirname {})"'
 
-fd_common=(fd --exclude node_modules --exclude public --exclude src --exclude target --exclude Library --exclude Applications)
+fd_common=(fd --print0 --exclude node_modules --exclude public --exclude src --exclude target --exclude Library --exclude Applications)
 fd_folders=("${fd_common[@]}" --type d --max-depth 4 . "${search_roots[@]}")
 fd_files=("${fd_common[@]}" --type f . "${search_roots[@]}")
 
@@ -53,6 +53,7 @@ INITIAL_QUERY="${*:-}"
   --info=inline-right \
   --highlight-line \
   --reverse \
+  --read0 \
   --multi \
   --bind="ctrl-g:transform:$TRANSFORMER" \
   --bind="enter:execute-silent($open_action)+abort" \
