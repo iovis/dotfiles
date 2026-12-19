@@ -8,8 +8,6 @@
   stat = diff --stat --merge-base origin/HEAD
 [branch]
   sort = -committerdate
-[color]
-  ui = auto
 [column]
   ui = auto
 [commit]
@@ -30,7 +28,6 @@
   algorithm = histogram
   colorMoved = plain
   mnemonicPrefix = false
-  renames = true
   tool = nvimdiff
 [difftool]
   prompt = false
@@ -49,7 +46,6 @@
   rebase = true
 [push]
   autoSetupRemote = true
-  default = simple
   followTags = true
   recurseSubmodules = on-demand
 [rebase]

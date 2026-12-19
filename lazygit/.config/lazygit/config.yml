@@ -2,7 +2,6 @@
 # https://github.com/jesseduffield/lazygit/blob/master/docs/keybindings/Custom_Keybindings.md
 # Time format uses Time.Format syntax: https://pkg.go.dev/time#Time.Format
 gui:
-  border: rounded
   commitGraphStyle: detailed
   enlargedSideViewLocation: top
   expandFocusedSidePanel: true
@@ -53,8 +52,6 @@ gui:
       - "#ef9f76"
     cherryPickedCommitBgColor:
       - bold
-    defaultFgColor:
-      - default
 git:
   autoFetch: false
   autoForwardBranches: none
