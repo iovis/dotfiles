@@ -59,7 +59,7 @@ git:
   autoFetch: false
   autoForwardBranches: none
   diffRenderers:
-    - command: difft --color=always
+    - command: difft --color=always --context={{diffContext}}
       type: extDiff
     - type: rawGit
   parseEmoji: true
