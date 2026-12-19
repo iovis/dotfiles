@@ -223,55 +223,61 @@ hl.bind(C(G("mouse_down")), hl.dsp.window.move({ workspace = "-1" }))
 
 ---- Media keys
 -- Only display the OSD on the currently focused monitor
-local osdclient = [[swayosd-client --monitor "$(hyprctl monitors -j | jq -r '.[] | select(.focused == true).name')" ]]
+local function osd(args)
+  return function()
+    local monitor = hl.get_active_monitor()
+    local target = monitor and ("--monitor %q "):format(monitor.name) or ""
+    hl.exec_cmd(("swayosd-client %s%s"):format(target, args))
+  end
+end
 
 -- Laptop multimedia keys for volume and LCD brightness (with OSD)
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(osdclient .. "--output-volume raise"), {
-  locked = true,
+hl.bind("XF86AudioRaiseVolume", osd("--output-volume raise"), {
   repeating = true,
-})
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd(osdclient .. "--output-volume lower"), {
   locked = true,
+})
+hl.bind("XF86AudioLowerVolume", osd("--output-volume lower"), {
   repeating = true,
-})
-hl.bind("XF86AudioMute", hl.dsp.exec_cmd(osdclient .. "--output-volume mute-toggle"), {
   locked = true,
 })
-hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd(osdclient .. "--input-volume mute-toggle"), {
+hl.bind("XF86AudioMute", osd("--output-volume mute-toggle"), {
   locked = true,
 })
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd(osdclient .. "--brightness raise"), {
+hl.bind("XF86AudioMicMute", osd("--input-volume mute-toggle"), {
   locked = true,
+})
+hl.bind("XF86MonBrightnessUp", osd("--brightness raise"), {
   repeating = true,
-})
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(osdclient .. "--brightness lower"), {
   locked = true,
+})
+hl.bind("XF86MonBrightnessDown", osd("--brightness lower"), {
   repeating = true,
+  locked = true,
 })
 
 -- Precise 1% multimedia adjustments
-hl.bind(C("XF86AudioRaiseVolume"), hl.dsp.exec_cmd(osdclient .. "--output-volume +1"), {
-  locked = true,
+hl.bind(C("XF86AudioRaiseVolume"), osd("--output-volume +1"), {
   repeating = true,
+  locked = true,
 })
-hl.bind(C("XF86AudioLowerVolume"), hl.dsp.exec_cmd(osdclient .. "--output-volume -1"), {
-  locked = true,
+hl.bind(C("XF86AudioLowerVolume"), osd("--output-volume -1"), {
   repeating = true,
+  locked = true,
 })
-hl.bind(C("XF86MonBrightnessUp"), hl.dsp.exec_cmd(osdclient .. "--brightness +1"), {
-  locked = true,
+hl.bind(C("XF86MonBrightnessUp"), osd("--brightness +1"), {
   repeating = true,
+  locked = true,
 })
-hl.bind(C("XF86MonBrightnessDown"), hl.dsp.exec_cmd(osdclient .. "--brightness -1"), {
-  locked = true,
+hl.bind(C("XF86MonBrightnessDown"), osd("--brightness -1"), {
   repeating = true,
+  locked = true,
 })
 
 -- Requires playerctl
-hl.bind("XF86AudioNext", hl.dsp.exec_cmd(osdclient .. "--playerctl next"), { locked = true })
-hl.bind("XF86AudioPause", hl.dsp.exec_cmd(osdclient .. "--playerctl play-pause"), { locked = true })
-hl.bind("XF86AudioPlay", hl.dsp.exec_cmd(osdclient .. "--playerctl play-pause"), { locked = true })
-hl.bind("XF86AudioPrev", hl.dsp.exec_cmd(osdclient .. "--playerctl previous"), { locked = true })
+hl.bind("XF86AudioNext", osd("--playerctl next"), { locked = true })
+hl.bind("XF86AudioPause", osd("--playerctl play-pause"), { locked = true })
+hl.bind("XF86AudioPlay", osd("--playerctl play-pause"), { locked = true })
+hl.bind("XF86AudioPrev", osd("--playerctl previous"), { locked = true })
 
 ---- Bootstrap
 local workspace_bootstrap_apps = {
