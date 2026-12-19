@@ -6,11 +6,6 @@
 .codex-state/
 .opencode/
 
-### CTags ###
-tags
-.tags*
-.gemtags
-
 ### Npm ###
 node_modules/
 
