@@ -66,7 +66,8 @@ if command -q fzf
 end
 
 if command -q starship
-    starship init fish | source
+    # starship init fish | source
+    starship init fish --print-full-init | source
 end
 
 if command -q zoxide
