@@ -171,7 +171,7 @@
     "tooltip-format-disabled": "Wi-Fi disabled",
     "interval": 3,
     "on-click": "hyprctl dispatch 'require(\"config.widgets\").toggle(\"impala\")'",
-    "on-click-right": "XDG_CURRENT_DESKTOP=GNOME uwsm-app -- gnome-control-center"
+    "on-click-right": "XDG_CURRENT_DESKTOP=GNOME uwsm-app -- gnome-control-center wifi"
   },
   "pulseaudio": {
     "scroll-step": 5, // %, can be a float
