@@ -17,7 +17,7 @@ if [[ ! $mime_type =~ ^(image|video)/ ]]; then
   if [[ $mime_type =~ =binary ]]; then
     exec file -- "$file"
   fi
-  exec bat --style="${BAT_STYLE:-numbers}" --color=always --pager=never -- "$file"
+  exec bat --style="${BAT_STYLE:-numbers}" --color=always --pager=never --line-range :500 -- "$file"
 fi
 
 if [[ -z $KITTY_WINDOW_ID && -z $GHOSTTY_RESOURCES_DIR ]] || ! command -v kitten >/dev/null; then
