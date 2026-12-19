@@ -1,12 +1,12 @@
 [alias]
   branch-name = !git rev-parse --abbrev-ref HEAD
   default-branch = for-each-ref --format=%(symref:strip=3) refs/remotes/origin/HEAD
-  diff-main = !git diff $(git merge-base HEAD $(git default-branch))
+  diff-main = diff --merge-base origin/HEAD
   excluded = ls-files --ignored --others --exclude-from=.git/info/exclude
-  files-changed = !git diff --name-only $(git merge-base HEAD $(git default-branch))
+  files-changed = diff --name-only --merge-base origin/HEAD
   ignored = !git status -s --ignored | rg '^!!\\s*' -r '' | sort
   publish = !git push -u origin $(git branch-name)
-  stat = !git diff --stat $(git merge-base HEAD $(git default-branch))
+  stat = diff --stat --merge-base origin/HEAD
   unpublish = !git push origin :$(git branch-name)
 [branch]
   sort = -committerdate
