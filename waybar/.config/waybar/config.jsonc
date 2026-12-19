@@ -182,7 +182,7 @@
     "tooltip-format-disconnected": "Disconnected",
     "tooltip-format-disabled": "Wi-Fi disabled",
     "interval": 3,
-    "on-click": "hyprclose class:widget.wiremix || kitty --class=widget.wiremix -e impala",
+    "on-click": "hyprclose class:widget.impala || kitty --class=widget.impala -e impala",
     "on-click-right": "XDG_CURRENT_DESKTOP=GNOME uwsm-app -- gnome-control-center"
   },
   "pulseaudio": {
