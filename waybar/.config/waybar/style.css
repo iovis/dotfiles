@@ -12,16 +12,16 @@ tooltip {
   background: #222;
 }
 
-#custom-notification {
-  padding: 0px 5px;
-}
-
-#clock {
-  padding: 0px 5px;
+#custom-notification,
+#clock,
+#network,
+#cpu,
+#memory {
+  padding: 0 5px;
 }
 
 #workspaces {
-  padding: 5px 5px 5px;
+  padding: 5px;
 }
 
 #workspaces button {
@@ -42,15 +42,6 @@ tooltip {
 
 #bluetooth {
   padding: 0 5px 0 11px;
-}
-
-#network {
-  padding: 0px 5px;
-}
-
-#cpu,
-#memory {
-  padding: 0px 5px;
 }
 
 #disk.critical {
