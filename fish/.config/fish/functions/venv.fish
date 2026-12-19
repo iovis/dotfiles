@@ -1,3 +1,3 @@
 function venv
-    python3 -m venv .venv && activate && pipinit
+    python3 -m venv .venv && activate
 end
