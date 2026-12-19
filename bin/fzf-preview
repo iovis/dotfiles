@@ -18,6 +18,10 @@ if [[ ! -r $file ]]; then
   fi
 fi
 
+if [[ -d $file ]]; then
+  exec eza --color=always --icons=always -1a --group-directories-first -- "$file"
+fi
+
 mime_type=$(file --brief --dereference --mime -- "$file")
 
 can_preview_images=0
@@ -48,13 +52,8 @@ elif [[ $mime_type =~ video/ ]]; then
   else
     file -- "$file"
   fi
+elif [[ $mime_type =~ =binary ]]; then
+  file -- "$file"
 else
-  # If the file is a directory, list its contents
-  if [[ -d $file ]]; then
-    eza --color=always --icons=always -1a --group-directories-first -- "$file"
-  elif [[ $mime_type =~ =binary ]]; then
-    file -- "$file"
-  else
-    bat --style="${BAT_STYLE:-numbers}" --color=always --pager=never --highlight-line="$center" -- "$file"
-  fi
+  bat --style="${BAT_STYLE:-numbers}" --color=always --pager=never --highlight-line="$center" -- "$file"
 fi
