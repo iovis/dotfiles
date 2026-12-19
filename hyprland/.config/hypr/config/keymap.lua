@@ -184,26 +184,13 @@ hl.bind(C(G("mouse:273")), hl.dsp.window.resize({ keep_aspect_ratio = true }), {
 -- Floating windows
 hl.bind(G("y"), hl.dsp.window.float({ action = "toggle" }))
 
--- move window
-hl.bind(S(G("down")), function()
-  hl.dispatch(hl.dsp.window.float({ action = "enable" }))
-  hl.dispatch(hl.dsp.window.move({ direction = "down" }))
-end)
-
-hl.bind(S(G("left")), function()
-  hl.dispatch(hl.dsp.window.float({ action = "enable" }))
-  hl.dispatch(hl.dsp.window.move({ direction = "left" }))
-end)
-
-hl.bind(S(G("right")), function()
-  hl.dispatch(hl.dsp.window.float({ action = "enable" }))
-  hl.dispatch(hl.dsp.window.move({ direction = "right" }))
-end)
-
-hl.bind(S(G("up")), function()
-  hl.dispatch(hl.dsp.window.float({ action = "enable" }))
-  hl.dispatch(hl.dsp.window.move({ direction = "up" }))
-end)
+-- float and move
+for _, direction in ipairs({ "left", "down", "up", "right" }) do
+  hl.bind(S(G(direction)), function()
+    hl.dispatch(hl.dsp.window.float({ action = "enable" }))
+    hl.dispatch(hl.dsp.window.move({ direction = direction }))
+  end)
+end
 
 -- centerwindow (floating only)
 hl.bind(G("comma"), function()
