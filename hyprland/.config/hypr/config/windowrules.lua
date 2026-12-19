@@ -6,6 +6,7 @@ local floating_applications = table.concat({
   "evolution-alarm-notify",
   "mpv",
   "org\\.gnome\\.Calendar",
+  "org\\.gnome\\.Settings",
   "org\\.gnome\\.Weather",
   "org\\.gnome\\.baobab",
   "org\\.localsend\\.localsend_app",
