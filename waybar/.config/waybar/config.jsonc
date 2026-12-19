@@ -69,6 +69,7 @@
   "custom/idle-indicator": {
     "on-click": "hypridle_toggle",
     "exec": "indicator_hypridle",
+    "exec-on-event": false,
     "signal": 9,
     "return-type": "json"
   },
@@ -106,6 +107,7 @@
   "custom/screenrecording-indicator": {
     "on-click": "screenrecord --stop",
     "exec": "screenrecord --status",
+    "exec-on-event": false,
     "signal": 8,
     "return-type": "json"
   },
