@@ -17,6 +17,17 @@ local function A(key)
   return ("ALT + %s"):format(key)
 end
 
+local function focus_or_launch(selector, command)
+  return function()
+    local window = hl.get_window(selector)
+    if window then
+      hl.dispatch(hl.dsp.focus({ window = window }))
+    else
+      hl.exec_cmd(command)
+    end
+  end
+end
+
 local function toggle_widget(command, opts)
   local class = (opts and opts.class) or command
   local selector = ("class:^widget\\.%s$"):format(class)
@@ -50,25 +61,25 @@ local restart_waybar =
 
 hl.bind(G("w"), toggle_widget("impala"))
 hl.bind(C(G("w")), hl.dsp.exec_cmd(restart_waybar))
-hl.bind(G("e"), hl.dsp.exec_cmd("hyprfocus class:aerc || kitty --class=aerc -e aerc-terminal"))
+hl.bind(G("e"), focus_or_launch("class:aerc", "kitty --class=aerc -e aerc-terminal"))
 hl.bind(C(G("e")), toggle_widget("aerc-terminal -I", { class = "aerc" }))
 hl.bind(G("t"), toggle_widget("btop"))
 hl.bind(C(G("t")), toggle_widget("htop -s PERCENT_CPU", { class = "btop" }))
 
-hl.bind(G("a"), hl.dsp.exec_cmd("hyprfocus class:org.gnome.Nautilus || uwsm-app -- nautilus"))
+hl.bind(G("a"), focus_or_launch("class:org.gnome.Nautilus", "uwsm-app -- nautilus"))
 hl.bind(S(G("a")), hl.dsp.exec_cmd("uwsm-app -- nautilus --new-window"))
-hl.bind(G("s"), hl.dsp.exec_cmd("hyprfocus class:steam || steam"))
+hl.bind(G("s"), focus_or_launch("class:steam", "steam"))
 hl.bind(C(G("s")), hl.dsp.exec_cmd("XDG_CURRENT_DESKTOP=GNOME gnome-control-center"))
-hl.bind(G("d"), hl.dsp.exec_cmd("hyprfocus class:com.mitchellh.ghostty || uwsm-app -- ghostty"))
+hl.bind(G("d"), focus_or_launch("class:com.mitchellh.ghostty", "uwsm-app -- ghostty"))
 hl.bind(C(G("d")), hl.dsp.exec_cmd("uwsm-app -- ghostty +new-window"))
 hl.bind(S(G("d")), hl.dsp.exec_cmd("uwsm-app -- ghostty --class=widget.ghostty"))
-hl.bind(G("f"), hl.dsp.exec_cmd("hyprfocus class:zen || uwsm-app -- zen-browser"))
+hl.bind(G("f"), focus_or_launch("class:zen", "uwsm-app -- zen-browser"))
 hl.bind(C(G("f")), hl.dsp.exec_cmd("uwsm-app -- zen-browser --private-window"))
-hl.bind(G("g"), hl.dsp.exec_cmd("hyprfocus class:chromium || uwsm-app -- chromium"))
+hl.bind(G("g"), focus_or_launch("class:chromium", "uwsm-app -- chromium"))
 hl.bind(C(G("g")), hl.dsp.exec_cmd("uwsm-app -- chromium --incognito"))
 
-hl.bind(G("x"), hl.dsp.exec_cmd("hyprfocus class:org.localsend.localsend_app || localsend"))
-hl.bind(G("c"), hl.dsp.exec_cmd("hyprfocus class:org.gnome.Calendar || uwsm-app -- gnome-calendar"))
+hl.bind(G("x"), focus_or_launch("class:org.localsend.localsend_app", "localsend"))
+hl.bind(G("c"), focus_or_launch("class:org.gnome.Calendar", "uwsm-app -- gnome-calendar"))
 hl.bind(C(G("c")), hl.dsp.exec_cmd("uwsm-app -- ghostty --class=widget.ghostty -e opencode ~/.dotfiles/"))
 hl.bind(G("b"), toggle_widget("bluetui"))
 hl.bind(G("v"), hl.dsp.exec_cmd("vicinae_toggle deeplink vicinae://launch/clipboard/history"))
@@ -78,8 +89,8 @@ hl.bind(G("u"), toggle_widget("calc"))
 hl.bind(G("i"), toggle_widget("wiremix"))
 hl.bind(C(G("i")), hl.dsp.exec_cmd("hypridle_toggle"))
 hl.bind(G("o"), toggle_widget("fn"))
-hl.bind(C(G("o")), hl.dsp.exec_cmd("hyprfocus class:md.obsidian.Obsidian || uwsm-app -- obsidian"))
-hl.bind(G("p"), hl.dsp.exec_cmd("hyprfocus class:1Password || 1password"))
+hl.bind(C(G("o")), focus_or_launch("class:md.obsidian.Obsidian", "uwsm-app -- obsidian"))
+hl.bind(G("p"), focus_or_launch("class:1Password", "1password"))
 hl.bind(C(G("p")), hl.dsp.exec_cmd("hyprpicker --autocopy"))
 
 hl.bind(G("space"), hl.dsp.exec_cmd("vicinae toggle"))
