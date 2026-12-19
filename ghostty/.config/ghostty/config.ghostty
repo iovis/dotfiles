@@ -2,6 +2,7 @@
 confirm-close-surface = false
 copy-on-select = clipboard
 cursor-style-blink = false
+middle-click-action = clipboard-paste
 mouse-hide-while-typing = true
 mouse-scroll-multiplier = precision:1,discrete:2
 shell-integration-features = ssh-env,no-ssh-terminfo
