@@ -1,3 +1,4 @@
 function gemo
-    gem outdated | rg --color=always -wf $DOTFILES/default/gems
+    set -l gems (string escape --style=regex < $DOTFILES/default/gems | string join "|")
+    gem outdated | rg --color=always "^($gems) "
 end
