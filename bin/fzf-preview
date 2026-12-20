@@ -36,7 +36,20 @@ fi
 
 if [[ $mime_type == image/* ]]; then
   exec kitten icat --transfer-mode=memory --unicode-placeholder --stdin=no --place="$dim@0x0" "$file"
-else
-  ffmpegthumbnailer -i "$file" -o - -s 960 -t 50 -c png 2>/dev/null |
-    kitten icat --transfer-mode=memory --unicode-placeholder --stdin=yes --place="$dim@0x0"
 fi
+
+set -o pipefail
+preview_video() {
+  ffmpeg -nostdin -v error "$@" - 2>/dev/null |
+    kitten icat --transfer-mode=stream --unicode-placeholder --stdin=yes --scale-up --place="$dim@0x0" 2>/dev/null
+}
+
+# Center the two-second loop to skip title cards.
+start=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$file" 2>/dev/null |
+  LC_ALL=C awk '$1 + 0 > 2 { printf "%.3f", ($1 - 2) / 2 }')
+preview_video -ss "${start:-0}" -i "$file" -t 2 -an -sn -dn \
+  -vf "fps=6,scale='min(480,iw)':'min(480,ih)':force_original_aspect_ratio=decrease:flags=fast_bilinear" \
+  -compression_level 1 -f apng && exit 0
+
+# If seeking or animation fails, try the first frame.
+preview_video -i "$file" -frames:v 1 -c:v png -f image2pipe || file -- "$file"
