@@ -44,6 +44,7 @@ TRANSFORMER="
 
 INITIAL_QUERY="${*:-}"
 "${fd_folders[@]}" | fzf \
+  --scheme=path \
   --prompt="❯ " \
   --gutter=" " \
   --header-border \
