@@ -34,11 +34,18 @@ elif ! [[ $KITTY_WINDOW_ID ]] && ((FZF_PREVIEW_TOP + FZF_PREVIEW_LINES == $(stty
   dim=${FZF_PREVIEW_COLUMNS}x$((FZF_PREVIEW_LINES - 1))
 fi
 
+set -o pipefail
+if [[ ${mime_type%%;*} == image/hei[cf] ]]; then
+  # Work around kitten icat counting the same rotation in HEIF and EXIF twice
+  # when sizing the preview, which stretches portrait photos into landscape.
+  magick -define heic:preserve-orientation=true -- "$file" -auto-orient -thumbnail '1280x1280>' png:- |
+    kitten icat --transfer-mode=memory --unicode-placeholder --stdin=yes --place="$dim@0x0" && exit 0
+fi
+
 if [[ $mime_type == image/* ]]; then
   exec kitten icat --transfer-mode=memory --unicode-placeholder --stdin=no --place="$dim@0x0" "$file"
 fi
 
-set -o pipefail
 preview_video() {
   ffmpeg -nostdin -v error "$@" - 2>/dev/null |
     kitten icat --transfer-mode=stream --unicode-placeholder --stdin=yes --scale-up --place="$dim@0x0" 2>/dev/null
