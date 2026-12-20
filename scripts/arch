@@ -4,7 +4,8 @@
 set -euo pipefail
 
 export DOTFILES="${DOTFILES:-$HOME/.dotfiles}"
-export PACMAN_PATH="${PACMAN_PATH:-$DOTFILES/pacman/.config/pacman}"
+export PACMAN_PACKAGE="${PACMAN_PACKAGE:-pacman}"
+export PACMAN_PATH="${PACMAN_PATH:-$DOTFILES/$PACMAN_PACKAGE/.config/pacman}"
 export PROJECT_HOME="${PROJECT_HOME:-$HOME/code/}"
 
 export LOCAL_BIN="${LOCAL_BIN:-$HOME/.local/bin}"
@@ -52,7 +53,7 @@ sudo systemctl enable avahi-daemon bluetooth cpupower fstrim.timer gdm paccache.
 
 echo "[$(date '+%Y-%m-%d %H:%M')] Stow"
 cd "$DOTFILES" || exit
-stow --restow aerc bat chawan fish fzf ghostty gdb git hyprland kitty lazygit llvm mise mpv muxi nvim pacman starship stylua swaync tldr tmux vicinae vim waybar wiremix yazi
+stow --restow aerc bat chawan fish fzf ghostty gdb git hyprland kitty lazygit llvm mise mpv muxi nvim "$PACMAN_PACKAGE" starship stylua swaync tldr tmux vicinae vim waybar wiremix yazi
 cd - || exit
 
 echo "[$(date '+%Y-%m-%d %H:%M')] Installing user services"
