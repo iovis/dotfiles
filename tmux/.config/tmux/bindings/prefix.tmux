@@ -75,6 +75,11 @@ bind -N "Run sessionist" C-k {
   move-pane -P centre
 }
 
+bind -N "Open oil" C-i {
+  new-pane -A -x 60% -y 60% -c "#{pane_current_path}" nvim +"Oil --preview"
+  move-pane -P centre
+}
+
 bind -N "Run zoxide_sessionist" C-o {
   new-pane -OKC -B none -x 50% -y 60% zoxide_sessionist
   move-pane -P centre
