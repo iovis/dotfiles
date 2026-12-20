@@ -49,7 +49,7 @@ yay -S --needed --answerclean=none --answerdiff=none - <"$PACMAN_PATH/Aurfile"
 # } | sudo pacman -D --asexplicit -
 
 echo "[$(date '+%Y-%m-%d %H:%M')] Enabling services"
-sudo systemctl enable avahi-daemon bluetooth cpupower fstrim.timer gdm paccache.timer reflector.timer sshd
+sudo systemctl enable avahi-daemon bluetooth btrfs-scrub.timer cpupower fstrim.timer gdm paccache.timer reflector.timer sshd
 
 echo "[$(date '+%Y-%m-%d %H:%M')] Stow"
 cd "$DOTFILES" || exit
