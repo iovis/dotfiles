@@ -159,8 +159,8 @@ vim.keymap.set("n", "<Esc>", function()
   end
 end, { desc = "Clear multicursors" })
 
-vim.keymap.set({ "n", "x" }, "{", "Q", { desc = "Toggle multicursor" })
-vim.keymap.set({ "n", "x", "o" }, "g{", "gQ", { desc = "Restore multicursors" })
+vim.keymap.set({ "n", "x" }, "&", "Q", { desc = "Toggle multicursor" })
+vim.keymap.set({ "n", "x", "o" }, "g&", "gQ", { desc = "Restore multicursors" })
 vim.keymap.set({ "n", "x" }, ")", "zq", { desc = "Place multicursors with a motion" })
 vim.keymap.set({ "n", "x" }, "|", "q=", { desc = "Toggle multicursor follow mode" })
 vim.keymap.set({ "n", "x", "o" }, "<C-,>", "[C", { desc = "Jump to previous multicursor" })
