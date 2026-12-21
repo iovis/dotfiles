@@ -70,6 +70,7 @@
   },
   "custom/idle-indicator": {
     "on-click": "hypridle_toggle",
+    "on-click-right": "sleep 0.75 && hyprctl dispatch 'hl.dsp.dpms({ action = \"disable\" })'",
     "exec": "indicator_hypridle",
     "exec-on-event": false,
     "signal": 9,
