@@ -1,3 +1,6 @@
+local u = require("config.utils")
+u.ex.abbrev("f", "find")
+
 local function fuzzy_find_files(_text, _)
   local files = vim.fn.glob("`fd -H -E '.git' -E '.keep' --type file`", true, true)
   return files
@@ -5,5 +8,4 @@ local function fuzzy_find_files(_text, _)
   -- return vim.fn.matchfuzzy(files, text)
 end
 
-vim.keymap.set("n", "f<space>", ":find ")
 vim.o.findfunc = fuzzy_find_files

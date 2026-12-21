@@ -176,7 +176,7 @@ vim.diagnostic.config({
 })
 
 -- Fuzzy find files
-vim.keymap.set("n", { "f<space>", "<leader>o" }, ":find ")
+vim.keymap.set("n", { "<leader>o" }, ":find ")
 
 local function fuzzy_find_files(text, _)
   local files = vim.fn.glob("`fd -H -E '.git' -E '.keep' --type file`", true, true)
