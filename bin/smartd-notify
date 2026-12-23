@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+
+# smartd runs this as the desktop user, outside the graphical session.
+if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
+  uid=$(id -u)
+  export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus"
+fi
+
+exec /usr/bin/notify-send -a 'SMART Monitoring' -i drive-harddisk -u critical -t 0 -- "Disk health warning — $SMARTD_DEVICE" "$SMARTD_MESSAGE"

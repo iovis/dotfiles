@@ -51,6 +51,12 @@ yay -S --needed --answerclean=none --answerdiff=none - <"$PACMAN_PATH/Aurfile"
 echo "[$(date '+%Y-%m-%d %H:%M')] Enabling services"
 sudo systemctl enable avahi-daemon bluetooth btrfs-scrub.timer cpupower fstrim.timer gdm paccache.timer reflector.timer sshd
 
+if [[ "$PACMAN_PACKAGE" == pacman ]]; then
+  sudo cp "$DOTFILES/scripts/extra/smartd-desktop.conf" /etc/smartd-desktop.conf
+  sudo cp "$DOTFILES/scripts/extra/smartd-defaults" /etc/conf.d/smartd
+  sudo systemctl enable smartd.service
+fi
+
 echo "[$(date '+%Y-%m-%d %H:%M')] Stow"
 cd "$DOTFILES" || exit
 stow --restow aerc bat chawan fish fzf ghostty gdb git hyprland kitty lazygit llvm mise mpv muxi nvim "$PACMAN_PACKAGE" starship stylua swaync tldr tmux vicinae vim waybar wiremix yazi
