@@ -5,9 +5,19 @@
   --noti-bg: 2, 2, 2;
   --noti-bg-alpha: 0.8;
   --noti-bg-hover: rgb(20, 20, 20);
-  --noti-bg-focus: rgba(0, 0, 0, 0);
+  --noti-bg-focus: transparent;
+  --focus-accent: #8caaee;
   --noti-close-bg: rgb(45, 45, 45);
   --noti-close-bg-hover: rgb(60, 60, 60);
+}
+
+/* SwayNC wraps even a single card in a notification group. */
+.notification-group:focus {
+  outline: none;
+}
+
+.notification-group:focus-within .notification {
+  border-color: var(--focus-accent);
 }
 
 .notification-row .notification-background .notification .notification-default-action .notification-content {
