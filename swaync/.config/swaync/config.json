@@ -38,23 +38,11 @@
       "category": "^email[.]arrived$",
       "exec": "canberra-gtk-play -i message-new-instant"
     },
-    "example-script": {
-      "app-name": "example.app.id",
-      "exec": "echo 'Do something...'",
-      "urgency": "Normal"
-    },
-    "example-action-script": {
-      "app-name": "example.app.id",
-      "exec": "echo 'Do something actionable!'",
-      "urgency": "Normal",
-      "run-on": "action"
-    }
-  },
-  "notification-visibility": {
-    "example-name": {
-      "state": "muted",
-      "urgency": "Normal",
-      "app-name": "example.app.id"
+    "aerc-mail-focus": {
+      "app-name": "^aerc$",
+      "category": "^email[.]arrived$",
+      "run-on": "action",
+      "exec": "hyprctl dispatch 'hl.dsp.focus({ window = [[class:aerc]] })'"
     }
   },
   "widgets": [

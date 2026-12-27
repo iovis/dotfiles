@@ -1,0 +1,8 @@
+#!/bin/sh
+
+exec kitten notify \
+    --app-name=aerc \
+    --type=email.arrived \
+    --icon=mail-unread-symbolic \
+    "${AERC_FROM_NAME:-${AERC_FROM_ADDRESS:-New mail}}" \
+    "${AERC_SUBJECT:-(No subject)}"
