@@ -24,6 +24,9 @@ if [[ -z $KITTY_WINDOW_ID && -z $GHOSTTY_RESOURCES_DIR ]] || ! command -v kitten
   exec file -- "$file"
 fi
 
+# Show fzf's spinner instead of "Loading ..", then clear the blank line.
+printf '\n\033[2J'
+
 if [[ $FZF_PREVIEW_COLUMNS =~ ^[0-9]+$ && $FZF_PREVIEW_LINES =~ ^[0-9]+$ ]]; then
   dim=${FZF_PREVIEW_COLUMNS}x${FZF_PREVIEW_LINES}
 else
