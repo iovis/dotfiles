@@ -8,6 +8,26 @@ fail() {
   exit 1
 }
 
+fail_mic() {
+  local message=$1 source=${2:-} action
+  local -a actions=(--action='default=Open audio inputs')
+  if [[ -n $source ]]; then
+    actions+=(--action='unmute=Unmute')
+  fi
+  printf 'practice-record: %s\n' "$message" >&2
+  (
+    action=$(notify-send -u critical "${actions[@]}" 'Practice recording' "$message") || exit 0
+    case $action in
+    default) exec setsid --fork kitty --class=widget.wiremix -e wiremix --tab input ;;
+    unmute)
+      [[ -n $source ]] || exit 0
+      pactl set-source-mute "$source" 0 || fail 'Could not unmute Scarlett Solo Input 1 Mic.'
+      ;;
+    esac
+  ) </dev/null >/dev/null 2>&1 &
+  exit 1
+}
+
 # Only stop our own recording, even if a device has since been unplugged.
 session="${XDG_RUNTIME_DIR:-/tmp}/screenrecord-$UID/practice"
 if status=$(screenrecord --status); then
@@ -23,10 +43,11 @@ cameras=(/dev/v4l/by-id/usb-Opal_Opal_C1_*-video-index0)
 mic=$(pactl --format=json list sources | jq -e '
   [.[] | select(.name | startswith("alsa_input.usb-Focusrite_Scarlett_Solo_")
                      and endswith(".HiFi__Mic1__source"))]
-  | select(length == 1) | .[0]
-') || fail 'Scarlett Solo Input 1 Mic is unavailable.'
-jq -e '.mute == false' <<<"$mic" >/dev/null || fail 'Unmute Scarlett Solo Input 1 Mic first.'
+  | select(length == 1) | .[0] | select(.mute | type == "boolean")
+') || fail_mic 'Scarlett Solo Input 1 Mic is unavailable.'
+source_name=$(jq -r '.name' <<<"$mic")
+jq -e '.mute == false' <<<"$mic" >/dev/null || fail_mic 'Unmute Scarlett Solo Input 1 Mic first.' "$source_name"
 
 SCREENRECORD_REMEMBER_MIC=0 XDG_VIDEOS_DIR="$HOME/Videos/Violin" \
-  screenrecord --camera "${cameras[0]}" --no-audio --mic-device "device:$(jq -r '.name' <<<"$mic")"
+  screenrecord --camera "${cameras[0]}" --no-audio --mic-device "device:$source_name"
 screenrecord --status | jq -er '.file' >"$session"

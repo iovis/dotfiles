@@ -4,17 +4,29 @@ refresh_waybar() {
   pkill -RTMIN+9 waybar >/dev/null 2>&1 || true
 }
 
+notify_failure() {
+  local operation=$1 icon=$2 action
+  (
+    action=$(notify-send --icon="$icon" -u critical --action='default=Open journal' \
+      "Failed to $operation hypridle") || exit 0
+    if [[ $action == default ]]; then
+      exec setsid --fork kitty --title 'hypridle journal' -e bash -c \
+        'journalctl --user -u hypridle.service -n 100 -r --no-pager 2>&1 | moor --wrap --statusbar=plain'
+    fi
+  ) </dev/null >/dev/null 2>&1 &
+}
+
 if systemctl --user is-active --quiet hypridle.service; then
   if systemctl --user stop hypridle.service; then
     echo "󰈈  Idle inhibit on"
   else
-    notify-send --icon=view-conceal-symbolic -u critical "Failed to stop hypridle"
+    notify_failure stop view-conceal-symbolic
   fi
 else
   if systemctl --user start hypridle.service; then
     echo "󰈉  Idle inhibit off"
   else
-    notify-send --icon=view-reveal-symbolic -u critical "Failed to start hypridle"
+    notify_failure start view-reveal-symbolic
   fi
 fi
 

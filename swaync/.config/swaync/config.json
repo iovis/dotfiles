@@ -13,6 +13,12 @@
       "category": "^email[.]arrived$",
       "run-on": "action",
       "exec": "hyprctl dispatch 'hl.dsp.focus({ window = [[class:aerc]] })'"
+    },
+    "smartd-journal": {
+      "app-name": "^SMART Monitoring$",
+      "summary": "^Disk health warning — ",
+      "run-on": "action",
+      "exec": "kitty --title 'SMART journal' -e sh -c 'journalctl -u smartd.service -n 100 -r --no-pager 2>&1 | moor --wrap --statusbar=plain'"
     }
   },
   "widgets": [

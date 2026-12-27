@@ -65,10 +65,24 @@ cli_error() {
 }
 
 notify_error() {
-  local message=$1 log=${2:-$LOG_FILE}
+  local message=$1 log=${2:-$LOG_FILE} action fd
   printf 'screenrecord: %s\n' "$message" >&2
-  notify-send --icon org.gnome.Snapshot-symbolic -u critical -t 5000 \
-    'Screen recording error' "$message"$'\n'"Log: $log" >/dev/null 2>&1 || true
+  if [[ ! -f $log || ! -r $log ]]; then
+    notify-send --icon org.gnome.Snapshot-symbolic -u critical -t 5000 \
+      'Screen recording error' "$message" >/dev/null 2>&1 || true
+    return
+  fi
+  (
+    # A pending notification must not keep a failed recording's locks alive.
+    for fd in "${control_lock:-}" "${startup_lock:-}" "${instance_lock:-}"; do
+      if [[ -n $fd ]]; then exec {fd}>&-; fi
+    done
+    action=$(notify-send --icon org.gnome.Snapshot-symbolic -u critical \
+      --action='default=Open log' 'Screen recording error' "$message"$'\n'"Log: $log") || exit 0
+    if [[ $action == default && -r $log ]]; then
+      exec setsid --fork kitty --title 'Screen recording error' -e moor --wrap --statusbar=plain -- "$log"
+    fi
+  ) </dev/null >/dev/null 2>&1 &
 }
 
 recording_error() {
@@ -299,6 +313,20 @@ run_menu() {
   fi
 }
 
+notify_mic_fallback() {
+  local action
+  (
+    # The setup terminal closes while the notification waits for a click.
+    trap '' HUP
+    action=$(notify-send --action='default=Open audio inputs' \
+      'Screen recording' 'Last microphone unavailable. Using the default microphone.') || exit 0
+    if [[ $action == default ]]; then
+      trap - HUP
+      exec setsid --fork kitty --class=widget.wiremix -e wiremix --tab input
+    fi
+  ) </dev/null >/dev/null 2>&1 &
+}
+
 launch_recording() {
   running && {
     notify_error 'A recording is already running.'
@@ -309,7 +337,7 @@ launch_recording() {
   # A temporary fallback must not replace the preferred device on reconnect.
   if [[ $MIC_ENABLED == true && $MIC_DEVICE == device:* && $MIC_DEVICE == "$RESTORED_MIC" ]] &&
     ! menu_audio_sources mic | cut -f1 | grep -Fx -- "$MIC_DEVICE" >/dev/null; then
-    notify-send 'Screen recording' 'Last microphone unavailable. Using the default microphone.' || true
+    notify_mic_fallback
     MIC_DEVICE=default_input
     export SCREENRECORD_REMEMBER_MIC=0
   fi
@@ -515,10 +543,11 @@ saved_notification() {
   # An explicit expiry also limits notify-send's action listener. Let the
   # notification daemon time out the popup while actions remain available.
   action=$(notify-send --icon org.gnome.Snapshot-symbolic \
+    --action='default=Open recording' \
     --action='open=Open recording' --action='folder=Open folder' --action='copy=Copy path' \
     'Screen recording saved' "$file") || return 0
   case $action in
-  open) setsid --fork xdg-open "$file" >/dev/null 2>&1 ;;
+  default|open) setsid --fork xdg-open "$file" >/dev/null 2>&1 ;;
   folder) setsid --fork xdg-open "${file%/*}" >/dev/null 2>&1 ;;
   copy) printf '%s' "$file" | wl-copy --type text/plain ;;
   esac

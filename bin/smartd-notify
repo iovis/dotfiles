@@ -7,4 +7,11 @@ if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
   export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus"
 fi
 
-exec /usr/bin/notify-send -a 'SMART Monitoring' -i drive-harddisk -u critical -t 0 -- "Disk health warning — $SMARTD_DEVICE" "$SMARTD_MESSAGE"
+# Let SwayNC handle the default action so smartd never waits for a click.
+# Normal urgency times out the popup. Keep the warning visible through DND.
+exec /usr/bin/busctl --user --quiet -- call org.freedesktop.Notifications \
+  /org/freedesktop/Notifications org.freedesktop.Notifications Notify 'susssasa{sv}i' \
+  'SMART Monitoring' 0 drive-harddisk "Disk health warning — $SMARTD_DEVICE" "$SMARTD_MESSAGE" \
+  2 default 'Open journal' \
+  2 urgency y 1 SWAYNC_BYPASS_DND b true \
+  -1
