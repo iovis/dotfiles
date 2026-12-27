@@ -9,6 +9,69 @@
   --focus-accent: #8caaee;
   --noti-close-bg: rgb(45, 45, 45);
   --noti-close-bg-hover: rgb(60, 60, 60);
+  --border-radius: 10px;
+  --text-color: #eee;
+  --notification-shadow: none;
+  --mpris-album-art-overlay: rgba(0, 0, 0, 0.76);
+  --mpris-album-art-icon-size: 64px;
+  --mpris-album-art-shadow: none;
+}
+
+.control-center .widget-mpris .widget-mpris-player {
+  margin: 12px 12px 6px;
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay {
+  padding: 14px 16px 8px;
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay .widget-mpris-title {
+  font-size: 17px;
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay .widget-mpris-subtitle {
+  font-size: 14px;
+  color: #c8c8c8;
+}
+
+.widget-title,
+.widget-dnd {
+  margin: 5px 20px;
+  padding: 0;
+}
+
+.widget-title > label {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.widget-title > button {
+  background: transparent;
+  color: #bbb;
+  padding: 0 8px;
+}
+
+.widget-title > button:hover {
+  background: #222;
+  color: #fff;
+}
+
+.widget-dnd label {
+  font-size: 15px;
+  color: #ccc;
+}
+
+.widget-notifications {
+  padding-top: 2px;
+}
+
+.control-center .notification-row .notification-background {
+  padding: 4px;
+}
+
+.control-center .notification-row .notification-background .notification {
+  background: #101010;
+  border-color: transparent;
 }
 
 /* SwayNC wraps even a single card in a notification group. */
@@ -16,16 +79,44 @@
   outline: none;
 }
 
-.notification-group:focus-within .notification {
+.control-center .notification-group:focus-within .notification-row .notification-background .notification {
   border-color: var(--focus-accent);
+  background: #11151c;
 }
 
 .notification-row .notification-background .notification .notification-default-action .notification-content {
-  padding: 16px 0 16px 16px;
+  padding: 12px 0 12px 10px;
 }
 
 .notification-row .notification-background .notification .notification-default-action .notification-content .image {
-  -gtk-icon-size: calc(var(--notification-icon-size) / 2);
+  -gtk-icon-size: 26px;
   border-radius: 0px;
-  margin-right: 20px;
+  margin-right: 14px;
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .time {
+  font-weight: normal;
+  font-size: 13px;
+  color: #a4a4a4;
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .body {
+  color: #c6c6c6;
+}
+
+.notification-row .notification-background .notification .notification-action > button {
+  font-size: 13px;
+  color: #ddd;
+  border-radius: 7px;
+}
+
+/* GTK moves focus through the wrappers around SwayNC action buttons. */
+.control-center .notification-action:focus-within {
+  outline: none;
+}
+
+.control-center .notification-action:focus-within > button {
+  background: #283449;
+  box-shadow: inset 0 0 0 1px var(--focus-accent);
+  color: #fff;
 }
