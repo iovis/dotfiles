@@ -11,10 +11,23 @@
   --noti-close-bg-hover: rgb(60, 60, 60);
   --border-radius: 10px;
   --text-color: #eee;
+  --noti-body-color: #c6c6c6;
   --notification-shadow: none;
   --mpris-album-art-overlay: rgba(0, 0, 0, 0.76);
   --mpris-album-art-icon-size: 64px;
   --mpris-album-art-shadow: none;
+}
+
+.floating-notifications {
+  --noti-bg: 45, 49, 56;
+  --noti-bg-alpha: 0.28;
+  --noti-bg-hover: rgba(255, 255, 255, 0.06);
+  --text-color: #fff;
+  --noti-body-color: #eee;
+}
+
+.floating-notifications .notification-row .notification-background .notification .notification-default-action .notification-content .text-box label {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 
 .control-center .widget-mpris .widget-mpris-player {
@@ -101,7 +114,7 @@
 }
 
 .notification-row .notification-background .notification .notification-default-action .notification-content .text-box .body {
-  color: #c6c6c6;
+  color: var(--noti-body-color);
 }
 
 .notification-row .notification-background .notification .notification-action > button {

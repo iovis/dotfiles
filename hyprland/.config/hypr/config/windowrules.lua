@@ -258,7 +258,7 @@ local blurred_applications = table.concat({
   "swayosd",
   "vicinae",
   "waybar",
-  "swaync-.*",
+  "swaync-control-center",
 }, "|")
 
 hl.layer_rule({
@@ -266,6 +266,13 @@ hl.layer_rule({
   match = { namespace = ("^(%s)$"):format(blurred_applications) },
   blur = true,
   ignore_alpha = 0.5,
+})
+
+hl.layer_rule({
+  name = "notification-blur",
+  match = { namespace = "^swaync-notification-window$" },
+  blur = true,
+  ignore_alpha = 0.15,
 })
 
 ---- Workspace Rules (https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/)
